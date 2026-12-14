@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bài 1: Các động tác bổ trợ kĩ thuật ném bóng — GDTC lớp 6</title>
+<meta name="description" content="Học GDTC lớp 6 - Bài 1: Các động tác bổ trợ kĩ thuật ném bóng. Mô phỏng 3D, trò chơi ném bóng trúng đích, bài học, khởi động và kiểm tra.">
+<meta name="theme-color" content="#070b1a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%BE%3C/text%3E%3C/svg%3E">
+<style>
+:root{--nen:#070b1a;--the:#111a33;--the2:#182446;--chu:#eef4ff;--mo:#9fb0d4;--cam:#ff8a3d;--lam:#35e0ff;--luc:#4ade80;--do:#ff5470;--vang:#ffd84d;--tim:#a78bfa}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,sans-serif;background:radial-gradient(1200px 600px at 80% -10%,#24306b 0,transparent 60%),radial-gradient(900px 500px at -10% 110%,#4a1f5e 0,transparent 60%),var(--nen);color:var(--chu);min-height:100vh;overflow-x:hidden;line-height:1.55}
+header{position:sticky;top:0;z-index:5;background:#070b1aee;backdrop-filter:blur(8px);border-bottom:1px solid #ffffff18;padding:8px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.logo{font-weight:800;font-size:18px;background:linear-gradient(90deg,var(--cam),var(--vang),var(--lam));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;align-items:center}
+button{font:inherit;color:var(--chu);background:var(--the2);border:1px solid #ffffff22;border-radius:12px;padding:8px 14px;cursor:pointer;transition:.15s}
+button:hover{transform:translateY(-1px);border-color:var(--lam)}
+button.on{background:linear-gradient(135deg,#ff8a3d,#ff4f8b);border-color:transparent;font-weight:700}
+button.to{font-size:18px;font-weight:700;padding:13px 24px;box-shadow:0 8px 30px #0006}
+button.to.on{animation:tho 1.8s infinite}
+@keyframes tho{50%{box-shadow:0 0 34px #ff6a6acc}}
+main{max-width:1200px;margin:0 auto;padding:16px}
+section{display:none;animation:vao .35s ease}
+section.on{display:block}
+@keyframes vao{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(30px,5vw,56px);line-height:1.1;margin:10px 0}
+h1 span{background:linear-gradient(90deg,var(--cam),var(--vang));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:24px;margin:6px 0 10px}
+h3{font-size:17px;margin:14px 0 6px;color:var(--vang)}
+ul,ol{padding-left:20px}li{margin:4px 0}
+p{margin:6px 0}
+.mo{color:var(--mo)}
+.the{background:linear-gradient(180deg,var(--the),#0d1530);border:1px solid #ffffff1c;border-radius:18px;padding:16px;margin-bottom:14px}
+.luoi{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.luoi .the{margin:0}
+.hai{display:grid;gap:14px;grid-template-columns:minmax(0,2.1fr) minmax(260px,1fr)}
+@media(max-width:860px){.hai{grid-template-columns:1fr}}
+.hang{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+canvas{width:100%;display:block;border-radius:16px;background:linear-gradient(#0b1230,#131f45 55%,#1b2a55);touch-action:none}
+input[type=range]{width:100%;accent-color:var(--cam)}
+.pha{padding:6px 12px;font-size:14px}
+.cham{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.nutmon{cursor:pointer;text-align:left;font-size:15px;padding:18px;background:linear-gradient(150deg,#1d2a5c,#0d1530)}
+.nutmon:hover{transform:translateY(-6px) scale(1.02);box-shadow:0 14px 34px #35e0ff33}
+.nutmon b{display:block;font-size:19px;margin-top:6px}
+.icon{font-size:38px}
+details{background:#ffffff0c;border-radius:12px;padding:8px 12px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+.dung{background:#14532d!important;border-color:var(--luc)!important}
+.sai{background:#5f1527!important;border-color:var(--do)!important;animation:lac .3s 2}
+@keyframes lac{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pa{display:block;width:100%;text-align:left;margin:7px 0;font-size:17px}
+.diem{font-size:22px;font-weight:800;color:var(--vang)}
+.buoc{border-left:4px solid var(--cam);padding-left:12px;margin:10px 0}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+td,th{border:1px solid #ffffff22;padding:6px 8px;text-align:left}
+td button{padding:3px 10px;font-size:14px}
+.dongho{font-size:clamp(54px,9vw,96px);font-weight:800;text-align:center;font-variant-numeric:tabular-nums;color:var(--lam)}
+footer{text-align:center;color:var(--mo);padding:20px;font-size:13px}
+#phao{position:fixed;inset:0;pointer-events:none;z-index:9;width:100%;height:100%;background:none}
+.hero{position:relative;margin:-16px calc(50% - 50vw) 0;height:calc(100vh - 62px);min-height:520px;overflow:hidden}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:0}
+.hero .chu{position:absolute;left:clamp(16px,5vw,70px);top:5%;pointer-events:none;text-shadow:0 4px 24px #000c;max-width:760px}
+.hero .chu .hang,.hero .chu button{pointer-events:auto}
+.hero h1{font-size:clamp(38px,6.8vw,86px);line-height:.98;font-weight:900;letter-spacing:-1.5px;text-transform:uppercase;font-style:italic}
+.hero h1 span{display:block;filter:drop-shadow(0 0 22px #ff8a3d88)}
+#phim{position:fixed;inset:0;z-index:20;background:#000;display:none}
+#phim.on{display:block}
+#phim canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:0}
+#phim button{position:absolute;right:16px;top:16px;z-index:2}
+#nNem{width:100%;font-size:26px;padding:18px;font-weight:900;letter-spacing:1px;user-select:none}
+.kho{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));margin:10px 0}
+.lat{height:92px;font-size:14px;font-weight:600}
+.lat.up{background:#1e3a8a}
+table.phieu td{height:34px}
+#inPhieu{background:#fff;color:#111;border-radius:12px;padding:26px}
+#inPhieu td,#inPhieu th{border:1px solid #333}
+#inPhieu h2,#inPhieu h3{color:#111}
+@media print{body{background:#fff}header,footer,#oPhieu,#in h2,section:not(#in),#nIn{display:none!important}#in{display:block!important}#inPhieu{padding:0}}
+.bang{display:grid;gap:8px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.bang button{font-size:clamp(18px,3.4vw,34px);font-weight:900;padding:20px 4px;color:var(--vang)}
+.bang b{text-align:center;font-size:clamp(12px,1.8vw,18px)}
+.doi{font-size:20px;font-weight:700;padding:10px 18px;border-radius:14px;background:var(--the2);border:3px solid transparent}
+.doi.on{border-color:var(--vang)}
+input,select{font:inherit;padding:8px;border-radius:10px;border:1px solid #ffffff33;background:#0b1230;color:var(--chu)}
+#chieu{position:fixed;inset:0;z-index:15;display:none;flex-direction:column;background:radial-gradient(900px 500px at 80% 0,#2b3a80,transparent),#070b1a;padding:3vh 5vw}
+#chieu.on{display:flex}
+#chND{flex:1;overflow:auto;font-size:clamp(18px,2.4vw,32px)}
+#chND h1{font-size:clamp(28px,4.5vw,60px);color:var(--vang);margin-bottom:2vh}
+#chND li{margin:1.2vh 0}
+#chDH{font-size:clamp(26px,4vw,52px);font-weight:900;color:var(--lam);font-variant-numeric:tabular-nums}
+.nhom{position:relative}
+.nhom>div{display:none;position:absolute;right:0;top:100%;padding-top:6px;z-index:8;min-width:225px}
+.nhom>div>span{display:flex;flex-direction:column;gap:4px;background:#111a33;border:1px solid #35e0ff55;border-radius:14px;padding:8px;box-shadow:0 18px 40px #000a}
+.nhom.mo>div{display:block}
+.nhom>div button{text-align:left;white-space:nowrap}
+@media(max-width:900px){nav{flex-wrap:wrap;overflow:visible;margin-left:0;width:100%}.nhom{position:static}.nhom>div{left:10px;right:10px;top:auto}}
+.tieude{font-size:22px;margin:22px 0 10px;padding-left:12px;border-left:5px solid var(--cam)}
+#mo{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;overflow:hidden;background:radial-gradient(circle at 50% 120%,#ff6a3d,#3b1d6e 45%,#05081c 75%);transition:opacity .6s,transform .6s}
+#mo.tat{opacity:0;transform:scale(1.15);pointer-events:none}
+#mo h1{font-size:clamp(38px,9vw,116px);line-height:.95;font-style:italic;font-weight:900;text-transform:uppercase;animation:bay 1s cubic-bezier(.2,1.5,.4,1) both}
+#mo h1 span{display:block;animation:bay 1s .25s cubic-bezier(.2,1.5,.4,1) both;background:linear-gradient(90deg,#ff8a3d,#ffd84d,#35e0ff,#ff8a3d);background-size:300% 100%;-webkit-background-clip:text;background-clip:text}
+#mo button{margin-top:30px;animation:bay 1s .55s both,tho 1.8s 1.6s infinite}
+#mo i{position:absolute;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#fff);animation:vut 1.6s linear infinite;opacity:.6}
+@keyframes bay{from{opacity:0;transform:translateX(-60vw) skewX(-20deg)}to{opacity:1;transform:none}}
+@keyframes vut{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
+.barLuc{height:18px;border-radius:10px;background:#0b1230;border:1px solid #ffffff33;overflow:hidden;margin:8px 0}
+.barLuc>div{height:100%;width:0;background:linear-gradient(90deg,#4ade80,#ffd84d,#ff5470);transition:width .03s linear}
+</style>
+</head>
+<body>
+<div id="mo">
+  <p>Giáo dục thể chất lớp 6 · Chủ đề 2: Ném bóng</p>
+  <h1>Bài 1: Ném bóng<span>Bổ trợ kĩ thuật</span></h1>
+  <p>Cầm bóng · Tung bắt · Ném qua đầu · Ném một tay trên vai</p>
+  <button class="to on" id="nVao">⚡ VÀO SÂN</button>
+</div>
+
+<header>
+  <div class="logo">⚾ NÉM BÓNG · GDTC 6</div>
+  <nav id="nav"></nav>
+</header>
+
+<main>
+<section id="home">
+  <div class="hero">
+    <canvas id="cvHome" data-full="1" aria-label="Vận động viên ném bóng trên sân vận động"></canvas>
+    <div class="chu">
+      <p>Giáo dục thể chất lớp 6 · Chủ đề 2 · Bài 1</p>
+      <h1>Bổ trợ kĩ thuật<span>Ném bóng</span></h1>
+      <div class="hang">
+        <button class="to on" id="nPhim">🎬 XEM NHƯ PHIM</button>
+        <button class="to" data-di="game">🎮 NÉM TRÚNG ĐÍCH!</button>
+        <button class="to" data-di="bai">📘 Vào bài học</button>
+      </div>
+    </div>
+  </div>
+  <div class="luoi" style="margin-top:16px" id="oMenu"></div>
+</section>
+
+<section id="game">
+  <h2>🎮 Ném trúng đích! — căn góc &amp; tụ lực ném vào vòng tròn mục tiêu</h2>
+  <canvas id="cvGame" height="520"></canvas>
+  <div class="hang" style="justify-content:space-between">
+    <div class="hang">
+      <span>Kiểu ném:</span>
+      <button class="kgame on" data-k="trenvai">1 tay trên vai</button>
+      <button class="kgame" data-k="quadautruoc">2 tay qua đầu</button>
+    </div>
+    <div class="hang">
+      <span>Góc ném: <b id="vGocGame">40</b>°</span>
+      <input type="range" id="gocGame" min="20" max="65" value="40" style="width:150px">
+    </div>
+    <span class="diem" id="diemGame">⭐ 0 điểm · Vòng 1</span>
+  </div>
+  <div class="barLuc"><div id="thanhLuc"></div></div>
+  <div class="hang"><button id="nNem" class="to on">🔥 GIỮ ĐỂ TỤ LỰC — THẢ ĐỂ NÉM! (hoặc phím Space)</button></div>
+  <p class="mo" style="text-align:center">Giữ chuột / ngón tay / phím Space để thanh lực chạy, thả ra đúng vùng xanh/vàng để bóng bay trúng tâm vòng tròn!</p>
+</section>
+
+<section id="phantich">
+  <h2>🔬 Phòng phân tích động tác 3D</h2>
+  <div class="hang" id="dsDongTac"></div>
+  <div class="hai">
+    <div>
+      <canvas id="cv3d" height="500" aria-label="Mô hình 3D các động tác bổ trợ ném bóng"></canvas>
+      <input type="range" id="tua" min="0" max="1000" value="0" aria-label="Tua thời gian">
+      <div class="hang">
+        <button id="nPhat">⏸ Dừng</button><button id="nLui">⏮ Lùi khung</button><button id="nToi">Tới khung ⏭</button>
+        <button class="toc" data-v="1">1×</button><button class="toc on" data-v="0.45">Chậm</button><button class="toc" data-v="0.15">Siêu chậm</button>
+      </div>
+      <div class="hang">
+        <span class="mo">Góc nhìn:</span>
+        <button class="goc on" data-g="cheo">Chéo</button><button class="goc" data-g="ngang">Nhìn ngang</button><button class="goc" data-g="truoc">Chính diện</button><button class="goc" data-g="tren">Từ trên</button>
+        <button id="nVet">👻 Ảnh liên hoàn</button><button id="nNhan" class="on">🏷 Chú thích</button><button id="nMau" class="on">🎨 Tô màu tay/chân</button><button id="nQD" class="on">🌈 Quỹ đạo bóng</button><button id="nPhim2">🎬 Phim</button><button id="nDoi">🔁 Đổi tay thuận</button>
+      </div>
+      <p class="mo">Kéo ngón tay / chuột trên hình để xoay. <span class="cham" style="background:var(--cam)"></span>bên trái / chân trước <span class="cham" style="background:var(--lam)"></span>tay ném / bên phải</p>
+    </div>
+    <div>
+      <div class="hang" id="oPha"></div>
+      <div class="the"><h2 id="tPha"></h2><ul id="yPha"></ul><button id="nDoc">🔊 Nghe thuyết minh</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="bai">
+  <div class="hang" id="oBai"></div>
+  <div id="nd"></div>
+</section>
+
+<section id="sanda">
+  <h2>📐 Sa bàn sân ném — bố trí đường ném an toàn</h2>
+  <div class="hai">
+    <canvas id="cvSan" height="500"></canvas>
+    <div class="the">
+      <h3>Kiểu tập luyện</h3>
+      <div class="hang"><button class="kieusan on" data-k="doituong">Ném theo hàng ngang</button><button class="kieusan" data-k="tungbat">Tung bắt cặp đôi</button></div>
+      <h3>Cự li mục tiêu (m): <b id="vCuLi">8</b> m</h3><input type="range" id="cuLi" min="4" max="15" value="8">
+      <h3>Số học sinh mỗi lượt</h3><div class="hang"><button class="shs on" data-n="4">4</button><button class="shs" data-n="6">6</button><button class="shs" data-n="8">8</button></div>
+      <h3>Khoảng cách giữa các bạn (m): <b id="vGian">2.0</b> m</h3><input type="range" id="gianCach" min="15" max="30" value="20">
+      <div id="kqSan" class="buoc"></div>
+      <p class="mo">Nguyên tắc vàng: chỉ ném khi có hiệu lệnh còi và không có người đứng trong vùng bóng rơi.</p>
+    </div>
+  </div>
+</section>
+
+<section id="thutai">
+  <h2>🚩 Thử tài — Trọng tài &amp; Bác sĩ động tác</h2>
+  <div class="hang"><button class="che on" data-m="tt">Em làm trọng tài</button><button class="che" data-m="bs">Bác sĩ động tác</button><span class="diem" id="dTT" style="margin-left:auto">⭐ 0 / 0</span></div>
+  <div class="hai">
+    <div><canvas id="cvTT" height="460"></canvas><div class="hang"><button id="nXemLai">↻ Xem lại</button><button class="gtt on" data-g="ngang">Nhìn ngang</button><button class="gtt" data-g="truoc">Chính diện</button><button class="gtt" data-g="tren">Từ trên</button></div></div>
+    <div class="the"><h2 id="hTT"></h2><div id="paTT"></div><p id="gtTT"></p><button id="nTiep" class="to">Tình huống khác ▶</button></div>
+  </div>
+</section>
+
+<section id="santap">
+  <h2>⏱ Sân tập — đồng hồ, còi, chia trạm</h2>
+  <div class="hai">
+    <div class="the">
+      <div class="dongho" id="dh">03:00</div>
+      <div class="hang" style="justify-content:center"><button class="ph" data-s="60">1 phút</button><button class="ph on" data-s="180">3 phút</button><button class="ph" data-s="300">5 phút</button><button id="nDH" class="to on">▶ Bắt đầu</button><button id="nCoi">📣 Còi</button></div>
+      <p class="mo" style="text-align:center">Hết giờ có còi và nhắc đổi trạm tập.</p>
+    </div>
+    <div class="the">
+      <h3>Chia trạm xoay vòng (Bài 1: Bổ trợ ném bóng)</h3>
+      <div class="hang"><button class="tr on" data-b="0">Lượt 1</button><button class="tr" data-b="1">Lượt 2</button><button class="tr" data-b="2">Lượt 3</button><button class="tr" data-b="3">Lượt 4</button></div>
+      <table id="bTram"></table>
+      <button id="nXoay">🔄 Đổi trạm</button>
+    </div>
+  </div>
+  <div class="the"><h3>An toàn trước và trong khi ném bóng</h3><ul><li>Khởi động kĩ cổ tay, khuỷu tay, khớp vai, lưng hông và cổ chân.</li><li>Chỉ ném về một hướng quy định; tuyệt đối không ném khi bạn đang nhặt bóng phía trước.</li><li>Nhặt bóng xong đi vòng bên ngoài hành lang trở về hàng, không chạy cắt ngang sân ném.</li></ul></div>
+</section>
+
+<section id="kd">
+  <h2>🔥 Khởi động cùng vận động viên 3D</h2>
+  <div class="hai">
+    <div><canvas id="cvKD" height="460"></canvas>
+      <div class="hang"><button id="nKD" class="to on">▶ Tập theo cả bài (20 giây/động tác)</button><span class="diem" id="dhKD"></span></div></div>
+    <div class="the"><div id="dsKD"></div><h3 id="tKD"></h3><p id="mKD"></p></div>
+  </div>
+</section>
+
+<section id="tro">
+  <h2>🎲 Trò chơi trên sân — xem mô phỏng rồi ra sân chơi</h2>
+  <div class="hang" id="dsTro"></div>
+  <div class="hai"><canvas id="cvTro" height="480"></canvas><div class="the"><h2 id="tTro"></h2><p id="mTro"></p><p class="mo" id="bTro"></p></div></div>
+</section>
+
+<section id="tri">
+  <h2>🧩 Góc luyện trí</h2>
+  <div class="hang"><button class="lt on" data-m="xep">🔢 Xếp thứ tự động tác</button><button class="lt" data-m="lat">🃏 Lật thẻ ghép cặp</button><button class="lt" data-m="quay">🎡 Vòng quay may mắn</button></div>
+  <div class="the" id="oTri"></div>
+</section>
+
+<section id="in">
+  <h2>🖨 Phiếu học tập</h2>
+  <div class="hang" id="oPhieu"></div>
+  <div id="inPhieu"></div>
+  <div class="hang"><button id="nIn" class="to on">🖨 In phiếu</button></div>
+</section>
+
+<section id="day">
+  <h2>🧑‍🏫 Trình chiếu tiết dạy</h2>
+  <p>Trình chiếu toàn màn hình lần lượt từ mục tiêu đến vận dụng, mỗi trang có đồng hồ. Dùng phím ← → để chuyển trang.</p>
+  <div class="luoi" id="oDay"></div>
+</section>
+
+<section id="doi">
+  <h2>🏆 Đấu đội</h2>
+  <div class="hang">Số đội: <select id="soDoi"><option>2</option><option>3</option><option selected>4</option></select><button id="doiMoi">↻ Ván mới</button></div>
+  <div class="hang" id="oDoi"></div>
+  <div class="the" id="oBang"></div>
+</section>
+
+<section id="so">
+  <h2>📈 Sổ tiến bộ</h2>
+  <div class="the">
+    <p>Chỉ ghi <b>mã học sinh</b> (HS01, HS02…), dữ liệu lưu ngay trong trình duyệt.</p>
+    <div class="hang">
+      <input id="sMa" placeholder="Mã: HS01" size="10">
+      <select id="sBai"><option>Tung bắt 2 tay</option><option>Ngồi xổm tung bắt</option><option>Ném 2 tay qua đầu trước</option><option>Ném 2 tay qua đầu sau</option><option>Ném 1 tay trên vai</option></select>
+      <input id="sXa" type="number" min="1" max="40" placeholder="Thành tích (m)" size="12">
+      <select id="sKQ"><option>Đạt / Trúng đích</option><option>Cần chỉnh tư thế</option></select>
+      <button id="sLuu" class="on">+ Ghi kết quả</button>
+    </div>
+    <p id="sBao" class="diem"></p>
+  </div>
+  <div class="the"><div class="hang">Xem của mã: <select id="sXem"></select></div><div id="sDo"></div><div id="sBang" style="overflow:auto"></div>
+    <div class="hang"><button id="sCSV">⬇ Xuất CSV</button><button id="sXoa">Xoá dòng cuối của mã này</button></div></div>
+</section>
+
+<section id="quiz">
+  <h2>🧠 Đấu trường kiến thức</h2>
+  <div class="the" id="oQuiz"></div>
+</section>
+</main>
+
+<footer>✅ Học liệu số: Bài 1. Các động tác bổ trợ kĩ thuật ném bóng - GDTC lớp 6 · Tác giả: Phạm Thị Hoa - Tổ KHTN, Trường THCS Võ Thị Sáu</footer>
+<canvas id="phao"></canvas>
+<div id="chieu"><div class="hang"><b id="chTen"></b><span id="chDH" style="margin-left:auto"></span><button id="chGio">▶ Đếm giờ</button><button id="chThoat">✕ Thoát</button></div><div id="chND"></div><div class="hang"><button class="to" id="chLui">◀ Trước</button><span id="chSo" class="mo"></span><button class="to" id="chToi" style="margin-left:auto">Tiếp ▶</button></div></div>
+<div id="phim"><canvas id="cvPhim" data-full="1"></canvas><button id="nThoat">✕ Thoát phim</button></div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const chon=(nhom,nut)=>$$(nhom).forEach(b=>b.classList.toggle('on',b===nut));
+const D=Math.PI/180;
+
+/* ================= GIỌNG ĐỌC TIẾNG VIỆT ================= */
+let __giongMay=null;
+function __timGiongMay(){ try{ const ds=speechSynthesis.getVoices().filter(v=>/^vi/i.test(v.lang)); __giongMay=ds.find(v=>/Natural|Online|HoaiMy|Hoài/i.test(v.name))||ds[0]||null; }catch(e){} return __giongMay; }
+try{ if(window.speechSynthesis){ __timGiongMay(); speechSynthesis.addEventListener("voiceschanged",__timGiongMay); } }catch(e){}
+function dungGiong(){ try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} }
+function docGiongViet(chu){
+  dungGiong();
+  try{
+    if(!window.speechSynthesis) return;
+    if(!__giongMay) __timGiongMay();
+    if(!__giongMay){
+      const d=document.createElement("div");
+      d.textContent="Trình duyệt chưa có giọng tiếng Việt. Bạn có thể mở bằng Microsoft Edge để nghe thuyết minh.";
+      d.style.cssText="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#1f2937;color:#fff;padding:10px 16px;border-radius:12px;z-index:99999";
+      document.body.appendChild(d); setTimeout(()=>d.remove(),4500); return;
+    }
+    const u=new SpeechSynthesisUtterance(chu); u.voice=__giongMay; u.lang=__giongMay.lang; u.rate=0.95; speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* ================= ÂM THANH CÒI & HIỆU ỨNG ================= */
+let __ac=null;
+function actx(){ return __ac||(__ac=new(window.AudioContext||window.webkitAudioContext)()); }
+function coi(){
+  try{
+    const c=actx(), o=c.createOscillator(), g=c.createGain();
+    o.type='triangle'; o.frequency.setValueAtTime(2600,c.currentTime);
+    o.frequency.setValueAtTime(2950,c.currentTime+0.08);
+    o.frequency.setValueAtTime(2550,c.currentTime+0.16);
+    g.gain.setValueAtTime(0.22,c.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+0.42);
+    o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime+0.43);
+  }catch(e){}
+}
+function ting(dung=true){
+  try{
+    const c=actx(), o=c.createOscillator(), g=c.createGain();
+    o.type='sine'; o.frequency.setValueAtTime(dung?523:220,c.currentTime);
+    if(dung) o.frequency.setValueAtTime(784,c.currentTime+0.09);
+    g.gain.setValueAtTime(0.16,c.currentTime); g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+0.28);
+    o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime+0.29);
+  }catch(e){}
+}
+
+/* ================= PHÁO HOA ================= */
+const P_HAT=[];
+function banPhao(){
+  const cv=$('#phao'), x=cv.getContext('2d');
+  cv.width=innerWidth; cv.height=innerHeight;
+  for(let i=0;i<75;i++){
+    const a=Math.random()*Math.PI*2, v=2+Math.random()*7;
+    P_HAT.push({x:innerWidth/2,y:innerHeight*.45,vx:Math.cos(a)*v,vy:Math.sin(a)*v-3,m:['#ff8a3d','#ffd84d','#35e0ff','#4ade80','#ff5470'][i%5],life:70+Math.random()*30});
+  }
+  if(P_HAT.length<=80) requestAnimationFrame(loopPhao);
+}
+function loopPhao(){
+  const cv=$('#phao'), x=cv.getContext('2d');
+  x.clearRect(0,0,cv.width,cv.height);
+  for(let i=P_HAT.length-1;i>=0;i--){
+    const p=P_HAT[i]; p.x+=p.vx; p.y+=p.vy; p.vy+=0.15; p.life--;
+    x.fillStyle=p.m; x.globalAlpha=Math.max(0,p.life/90);
+    x.fillRect(p.x,p.y,6,6);
+    if(p.life<=0) P_HAT.splice(i,1);
+  }
+  x.globalAlpha=1;
+  if(P_HAT.length) requestAnimationFrame(loopPhao);
+}
+
+/* ================= ĐỘNG CƠ 3D VẬN ĐỘNG VIÊN & BÓNG ================= */
+const F=[1,0,0], R=[0,0,1], LX=0.42;
+const cong=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k];
+const giua=(a,b,u)=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u];
+const GAN=0.35;
+
+/* Cấu trúc 1 keyframe:
+[t, sx, sy, yawThan, nghiengThan, hT, gT, hP, gP, vT, kT, vP, kP, ballMode, bx, by, bz]
+ballMode: 0=giữa 2 tay, 1=tay phải (P), 2=tay trái (T), 3=tự do (toạ độ bx,by,bz)
+*/
+const DONGTAC={
+  tung2:{
+    ten:"1. Tung & bắt bóng 2 tay",
+    tmax:2.2,
+    pha:[
+      {t:[0,0.55],ten:"1. Chuẩn bị",y:["Đứng tự nhiên, hai chân rộng bằng vai, gối hơi khuỵu.","Hai tay cầm bóng bằng các ngón tay xòe rộng, lòng bàn tay không chạm bóng.","Mắt nhìn theo bóng, giữ bóng trước ngực/bụng."]},
+      {t:[0.55,1.35],ten:"2. Tung bóng lên",y:["Duỗi nhẹ gối, phối hợp lực cổ tay và cẳng tay tung bóng thẳng lên cao vừa tầm.","Bóng rời tay nhẹ nhàng theo phương thẳng đứng."]},
+      {t:[1.35,2.2],ten:"3. Đón & bắt bóng",y:["Mắt quan sát điểm rơi của bóng, hai tay đưa lên đón bóng.","Khi bóng chạm các ngón tay, hơi chùng tay và gối để giảm xung lực, ôm gọn bóng."]}
+    ],
+    nhan:[
+      [0.05,0.5,[['tP','Ngón tay xòe, không chạm lòng bàn tay',55,-20],['gT','Gối hơi khuỵu giữ thăng bằng',-65,30]]],
+      [0.55,1.25,[['ball','Tung bóng thẳng lên vừa tầm',45,-40],['eP','Duỗi tay đưa bóng lên',55,10]]],
+      [1.35,2.15,[['tT','Đón bóng bằng các ngón tay, hoãn xung',-70,-25]]]
+    ],
+    kf:[
+      [0.00, 0,0, 0, 8,  15,28,  15,28,  45,75,  45,75, 0, 0,0,0],
+      [0.45, 0,0, 0, 12, 22,42,  22,42,  35,85,  35,85, 0, 0,0,0],
+      [0.72, 0,0, 0, 4,  5,10,   5,10,   95,35,  95,35, 0, 0,0,0],
+      [1.15, 0,0, 0, 0,  4,8,    4,8,    105,25, 105,25, 3, 0.42,2.18,0],
+      [1.55, 0,0, 0, 5,  10,18,  10,18,  98,35,  98,35, 0, 0,0,0],
+      [1.95, 0,0, 0, 12, 20,38,  20,38,  45,80,  45,80, 0, 0,0,0],
+      [2.20, 0,0, 0, 8,  15,28,  15,28,  45,75,  45,75, 0, 0,0,0]
+    ]
+  },
+  ngoixom:{
+    ten:"2. Ngồi xổm tung & bắt bóng",
+    tmax:2.5,
+    pha:[
+      {t:[0,0.75],ten:"1. Ngồi xổm chuẩn bị",y:["Từ tư thế đứng, hạ trọng tâm ngồi xổm, lưng giữ tương đối thẳng.","Hai tay cầm bóng phía trước giữa hai đầu gối."]},
+      {t:[0.75,1.55],ten:"2. Tung bóng & đứng dậy",y:["Đạp mạnh hai chân đứng lên đồng thời tung bóng thẳng lên cao.","Mắt dõi theo đường bay của bóng."]},
+      {t:[1.55,2.5],ten:"3. Bắt bóng ổn định",y:["Đón bắt bóng bằng hai tay khi bóng rơi xuống tầm ngực.","Hơi khuỵu gối hoãn xung, giữ thăng bằng."]}
+    ],
+    nhan:[
+      [0.1,0.7,[['gT','Hạ trọng tâm ngồi xổm',-70,25],['ball','Giữ bóng trước ngực',55,-20]]],
+      [0.75,1.45,[['ball','Tung bóng lên cao khi đứng dậy',45,-35]]],
+      [1.6,2.4,[['tP','Đón bắt gọn bóng bằng 2 tay',55,-20]]]
+    ],
+    kf:[
+      [0.00, 0,0, 0, 10, 18,30,  18,30,  40,70, 40,70, 0,0,0,0],
+      [0.50, 0,0, 0, 22, 92,125, 92,125, 35,65, 35,65, 0,0,0,0],
+      [0.90, 0,0, 0, 6,  10,18,  10,18,  98,30, 98,30, 0,0,0,0],
+      [1.35, 0,0, 0, 2,  4,8,    4,8,    110,20,110,20,3,0.40,2.28,0],
+      [1.80, 0,0, 0, 8,  16,32,  16,32,  92,40, 92,40, 0,0,0,0],
+      [2.25, 0,0, 0, 18, 45,75,  45,75,  45,75, 45,75, 0,0,0,0],
+      [2.50, 0,0, 0, 10, 18,30,  18,30,  40,70, 40,70, 0,0,0,0]
+    ]
+  },
+  quadautruoc:{
+    ten:"3. Ném 2 tay qua đầu ra trước",
+    tmax:2.4,
+    pha:[
+      {t:[0,0.75],ten:"1. Chuẩn bị",y:["Đứng chân trước chân sau (hoặc hai chân rộng bằng vai).","Hai tay cầm bóng đưa lên cao qua đầu và hơi ngả ra sau."]},
+      {t:[0.75,1.25],ten:"2. Ưỡn thân - tạo đà",y:["Thân trên hơi ngả sau tạo thế căng cơ bụng và vai (hình cánh cung).","Trọng tâm dồn nhẹ về chân sau, mắt nhìn hướng ném."]},
+      {t:[1.25,2.4],ten:"3. Vụt ném ra trước",y:["Dùng sức toàn thân phối hợp vai, khuỷu và cổ tay gập nhanh người ra trước.","Thả bóng ở điểm cao phía trước, giữ thăng bằng không bước qua vạch."]}
+    ],
+    nhan:[
+      [0.2,0.95,[['ball','Đưa bóng ra sau đầu',-60,-35],['n','Thân hơi ngả sau tạo lực',-75,10]]],
+      [1.0,1.4,[['tP','Vụt nhanh tay qua đầu ra trước',55,-30]]],
+      [1.45,2.3,[['ball','Bóng bay theo đường vòng cung',45,-35]]]
+    ],
+    kf:[
+      [0.00, 0,0, 0, 5,  22,20, -18,22,  55,65, 55,65, 0,0,0,0],
+      [0.55, 0,0, 0,-18, 12,18, -26,28, 155,75,155,75, 0,0,0,0],
+      [0.95, 0,0, 0,-26, 8,15,  -30,32, 175,82,175,82, 0,0,0,0],
+      [1.22, 0,0, 0, 16, 26,25, -14,16, 118,22,118,22, 0,0,0,0],
+      [1.55, 0,0, 0, 24, 30,32, -10,12,  75,15, 75,15, 3,1.8,2.1,0],
+      [2.05, 0,0, 0, 15, 22,22, -16,18,  45,35, 45,35, 3,4.2,0.5,0],
+      [2.40, 0,0, 0, 8,  18,20, -16,20,  35,45, 35,45, 3,5.5,0.12,0]
+    ]
+  },
+  quadausau:{
+    ten:"4. Ném 2 tay qua đầu ra sau",
+    tmax:2.4,
+    pha:[
+      {t:[0,0.8],ten:"1. Quay lưng & hạ thấp",y:["Đứng quay lưng về hướng ném, hai chân rộng bằng vai.","Chùng gối, gập thân đưa bóng xuống thấp giữa hai chân."]},
+      {t:[0.8,1.3],ten:"2. Đạp chân - vươn thân",y:["Đạp mạnh hai chân duỗi thẳng, kết hợp ưỡn lưng vung hai tay lên cao."]},
+      {t:[1.3,2.4],ten:"3. Ném qua đầu ra sau",y:["Khi tay lên đỉnh cao nhất, buông bóng ném mạnh qua đầu ra phía sau.","Giữ thăng bằng tại chỗ sau khi bóng rời tay."]}
+    ],
+    nhan:[
+      [0.2,0.75,[['gT','Chùng gối hạ trọng tâm',-70,25],['ball','Đưa bóng xuống thấp',55,20]]],
+      [0.9,1.35,[['n','Đạp chân, ưỡn thân vung tay lên',-65,-25]]],
+      [1.4,2.3,[['ball','Ném bóng qua đầu ra sau',-55,-35]]]
+    ],
+    kf:[
+      [0.00, 0,0, 180, 10, 15,25, 15,25,  30,35, 30,35, 0,0,0,0],
+      [0.55, 0,0, 180, 48, 68,85, 68,85, -18,12,-18,12, 0,0,0,0],
+      [0.95, 0,0, 180,  8, 12,18, 12,18, 120,15,120,15, 0,0,0,0],
+      [1.22, 0,0, 180,-22, -6,10, -6,10, 195,12,195,12, 0,0,0,0],
+      [1.55, 0,0, 180,-12,  5,15,  5,15, 165,20,165,20, 3,-1.6,2.3,0],
+      [2.05, 0,0, 180,  4, 12,20, 12,20,  60,40, 60,40, 3,-4.1,0.5,0],
+      [2.40, 0,0, 180,  6, 14,22, 14,22,  35,45, 35,45, 3,-5.3,0.12,0]
+    ]
+  },
+  trenvai:{
+    ten:"5. Tại chỗ ném 1 tay trên vai",
+    tmax:2.5,
+    pha:[
+      {t:[0,0.8],ten:"1. Tư thế chuẩn bị",y:["Đứng chân ngược với tay ném ở phía trước (tay phải ném -> chân trái trước).","Tay cầm bóng đưa ra sau trên vai, tay kia hướng về phía ném để giữ thăng bằng."]},
+      {t:[0.8,1.3],ten:"2. Xoay hông - ưỡn thân",y:["Chùng gối chân sau, xoay hông và vai ra sau, kéo căng cánh tay ném (tạo hình cánh cung)."]},
+      {t:[1.3,2.5],ten:"3. Ra sức cuối cùng",y:["Đạp chân sau xoay hông ra trước, kéo khuỷu tay cao qua vai và vụt mạnh cẳng tay ném bóng đi.","Kết thúc giữ thăng bằng không bước giẫm vạch."]}
+    ],
+    nhan:[
+      [0.15,0.85,[['mT','Chân khác bên với tay ném ở trước',-65,30],['tP','Tay ném đưa bóng lên trên vai',65,-35]]],
+      [0.9,1.3,[['n','Xoay hông, ưỡn thân tạo lực',-70,-20]]],
+      [1.35,2.4,[['eP','Khuỷu tay dẫn cao qua vai',55,-25],['ball','Bóng bay đi theo góc ~40°',45,-35]]]
+    ],
+    kf:[
+      [0.00, 0,0,-20,  6,  28,22, -22,25,  65,50, 125,85, 1,0,0,0],
+      [0.65, 0,0,-55,-14,  18,16, -32,38,  80,40, 158,95, 1,0,0,0],
+      [1.00, 0,0,-40,-18,  20,18, -30,42,  75,45, 165,100,1,0,0,0],
+      [1.24, 0,0, 10,  16, 30,25, -14,15,  25,65, 122,22, 1,0,0,0],
+      [1.52, 0,0, 25,  24, 34,28, -10,12, -15,50,  82,12, 3,2.1,2.25,0],
+      [2.05, 0,0, 15,  14, 24,22, -16,18,  10,45,  45,35, 3,4.8,0.55,0],
+      [2.50, 0,0,  8,  18, 22,20, -16,20,  20,40,  25,40, 3,6.2,0.12,0]
+    ]
+  }
+};
+
+function khungNem(r){
+  const yaw=r[3]*D, cf=Math.cos(yaw), sf=Math.sin(yaw);
+  const f=[cf,0,sf], right=[-sf,0,cf];
+  const huong=(a)=>cong(cong([0,0,0],f,Math.sin(a*D)),[0,-1,0],Math.cos(a*D));
+  const g=[r[1],0.92,r[2]];
+  const o={g,f,right};
+  [['T',-1,5],['P',1,7]].forEach(([n,ben,i])=>{
+    const h=cong(g,right,0.11*ben), goi=cong(h,huong(r[i]),LX), c=cong(goi,huong(r[i]-r[i+1]),LX);
+    const a=(r[i]-r[i+1]+90)*D;
+    o['h'+n]=h; o['k'+n]=goi; o['c'+n]=c; o['m'+n]=cong(cong(c,f,Math.sin(a)*0.16),[0,-1,0],Math.cos(a)*0.16);
+  });
+  const minY=Math.min(o.cT[1],o.cP[1],o.mT[1],o.mP[1]);
+  const dy=0.02-minY;
+  ['g','hT','kT','cT','mT','hP','kP','cP','mP'].forEach(k=>o[k][1]+=dy);
+  const th=r[4]*D, len=[f[0]*Math.sin(th),Math.cos(th),f[2]*Math.sin(th)];
+  o.n=cong(o.g,len,0.52); o.d=cong(o.n,len,0.22);
+  [['T',-1,9],['P',1,11]].forEach(([n,ben,i])=>{
+    const v=cong(o.n,right,0.20*ben);
+    const kh=cong(cong(v,huong(r[i]),0.29),right,0.04*ben);
+    const tay=cong(kh,huong(r[i]+r[i+1]),0.27);
+    o['v'+n]=v; o['e'+n]=kh; o['t'+n]=tay;
+  });
+  const bm=Math.round(r[13]);
+  if(bm===0) o.ball=giua(o.tT,o.tP,0.5);
+  else if(bm===1) o.ball=[o.tP[0],o.tP[1]+0.05,o.tP[2]];
+  else if(bm===2) o.ball=[o.tT[0],o.tT[1]+0.05,o.tT[2]];
+  else o.ball=[r[14],r[15],r[16]];
+  return o;
+}
+
+function noiSuy(k,t){
+  let i=0; while(i<k.length-2 && k[i+1][0]<t) i++;
+  const b=k[i], c=k[i+1], u=Math.max(0,Math.min(1,(t-b[0])/((c[0]-b[0])||1)));
+  const s=u*u*(3-2*u);
+  const r=b.map((v,j)=>v+(c[j]-v)*s);
+  r[0]=t; r[13]=(u<0.5?b[13]:c[13]);
+  return r;
+}
+
+const GOCNHIN={cheo:[-32,16],ngang:[0,7],truoc:[90,8],tren:[0,80]};
+function mayQuay(cv,g){ return {zoom:1,cv,yaw:GOCNHIN[g][0],pitch:GOCNHIN[g][1],tam:[0.6,0.95,0],xa:6.5,lat:1}; }
+function co(cv){
+  const w=cv.clientWidth||600, r=Math.min(2,window.devicePixelRatio||1);
+  let cao; if(cv.dataset.full) cao=cv.clientHeight||500; else{ const h=+cv.dataset.h||(cv.dataset.h=cv.getAttribute('height')); cao=Math.min(+h,Math.max(300,w*0.78)); }
+  if(cv.width!==Math.round(w*r)||cv.height!==Math.round(cao*r)){ cv.width=Math.round(w*r); cv.height=Math.round(cao*r); if(!cv.dataset.full) cv.style.height=cao+'px'; }
+  const x=cv.getContext('2d'); x.setTransform(r,0,0,r,0,0); return [x,w,cao];
+}
+function chieu(cam,w,h){
+  const cy=Math.cos(cam.yaw*D),sy=Math.sin(cam.yaw*D),cp=Math.cos(cam.pitch*D),sp=Math.sin(cam.pitch*D), f=Math.min(w,h*1.35)*1.25*(cam.zoom||1);
+  const vao=q=>{ const x=(q[0]-cam.tam[0])*cam.lat, y=q[1]-cam.tam[1], z=q[2]-cam.tam[2]; const x1=x*cy-z*sy, z1=x*sy+z*cy; return [x1,y*cp+z1*sp,z1*cp-y*sp+cam.xa]; };
+  const ra=c=>{ const d=Math.max(c[2],0.05); return [w/2+c[0]*f/d, h/2-c[1]*f/d, c[2], f/d]; };
+  const P=q=>ra(vao(q)); P.vao=vao; P.ra=ra; P.hz=h/2+f*Math.tan(cam.pitch*D); return P;
+}
+function catGan(ds){ const o=[]; ds.forEach((a,i)=>{ const b=ds[(i+1)%ds.length], ia=a[2]>GAN, ib=b[2]>GAN; if(ia) o.push(a); if(ia!==ib){ const u=(GAN-a[2])/(b[2]-a[2]); o.push([a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,GAN]); } }); return o; }
+const mat=(x,P,ds,mau)=>{ const c=catGan(ds.map(P.vao)); if(c.length<3) return; x.fillStyle=mau; x.beginPath(); c.forEach((q,i)=>{const a=P.ra(q); i?x.lineTo(a[0],a[1]):x.moveTo(a[0],a[1]);}); x.closePath(); x.fill(); };
+const net=(x,P,a,b,mau,day)=>{ let A=P.vao(a),B=P.vao(b); if(A[2]<GAN&&B[2]<GAN) return; if(A[2]<GAN||B[2]<GAN){ const u=(GAN-A[2])/(B[2]-A[2]), m=[A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u,GAN]; if(A[2]<GAN) A=m; else B=m; } A=P.ra(A); B=P.ra(B); x.strokeStyle=mau; x.lineWidth=Math.max(1,day*(day<0.4?(A[3]+B[3])/2:1)); x.lineCap='round'; x.beginPath(); x.moveTo(A[0],A[1]); x.lineTo(B[0],B[1]); x.stroke(); };
+
+const ngau=i=>{ const v=Math.sin(i*127.1+311.7)*43758.5453; return v-Math.floor(v); };
+const DAM=Array.from({length:800},(_,i)=>{ const g=ngau(i)*Math.PI*2, tang=ngau(i+5000); return {p:[Math.cos(g)*(15+tang*4),0.9+tang*3.2,Math.sin(g)*(15+tang*4)],m:['#fbbf24','#38bdf8','#f472b6','#f8fafc','#4ade80','#fb7185'][i%6],k:ngau(i+9)}; });
+
+function veSanNem(x,P,w,h){
+  const hz=Math.max(0,Math.min(h,P.hz));
+  let g=x.createLinearGradient(0,0,0,Math.max(hz,60)); g.addColorStop(0,'#050822'); g.addColorStop(.6,'#1b1f5e'); g.addColorStop(1,'#ff7a59'); x.fillStyle=g; x.fillRect(0,0,w,h);
+  x.fillStyle='#fff'; for(let i=0;i<50;i++){ x.globalAlpha=0.2+ngau(i)*0.6; x.fillRect(ngau(i+1)*w,ngau(i+2)*hz*0.6,1.6,1.6); } x.globalAlpha=1;
+  g=x.createLinearGradient(0,hz,0,h); g.addColorStop(0,'#0f3d2e'); g.addColorStop(1,'#15803d'); x.fillStyle=g; x.fillRect(0,hz,w,h-hz);
+  const n=24, doan=[]; for(let i=0;i<n;i++){ const a=i/n*Math.PI*2, b=(i+1)/n*Math.PI*2, c=(r,t,y)=>[Math.cos(t)*r,y,Math.sin(t)*r]; doan.push({d:P.vao(c(17,(a+b)/2,2))[2],ds:[c(15,a,0),c(15,b,0),c(19,b,4.2),c(19,a,4.2)],vien:[c(19,a,4.25),c(19,b,4.25)],m:i%2?'#1e2559':'#262f6e'}); }
+  doan.sort((a,b)=>b.d-a.d).forEach(o=>{ mat(x,P,o.ds,o.m); net(x,P,o.vien[0],o.vien[1],'#35e0ff',0.1); });
+  const nhip=performance.now()/240;
+  DAM.forEach(o=>{ const c=P.vao([o.p[0],o.p[1]+Math.max(0,Math.sin(nhip+o.k*20))*0.08*(o.k>.6),o.p[2]]); if(c[2]<1) return; const a=P.ra(c); if(a[0]<0||a[0]>w||a[1]<0||a[1]>h) return; x.fillStyle=o.m; const r=Math.max(1,a[3]*0.09); x.fillRect(a[0]-r/2,a[1]-r/2,r,r); });
+  /* Sân ném bóng & vạch giới hạn */
+  mat(x,P,[[-6,0,-4],[8,0,-4],[8,0,4],[-6,0,4]],'#166534');
+  mat(x,P,[[-1.5,0.002,-1.6],[0.5,0.002,-1.6],[0.5,0.002,1.6],[-1.5,0.002,1.6]],'#b4432a');
+  net(x,P,[0.5,0.005,-2.2],[0.5,0.005,2.2],'#ffffff',0.06); // vạch giới hạn ném
+  net(x,P,[0.5,0.004,-1.5],[7.5,0.004,-2.5],'#ffffffaa',0.04);
+  net(x,P,[0.5,0.004,1.5],[7.5,0.004,2.5],'#ffffffaa',0.04);
+  [3,5,7].forEach(d=>net(x,P,[d,0.004,-2.2],[d,0.004,2.2],'#ffd84d55',0.025));
+}
+
+function sang(m,k){ const v=parseInt(m.slice(1),16); return 'rgb('+[v>>16,v>>8&255,v&255].map(c=>Math.round(k>0?c+(255-c)*k:c*(1+k))).join(',')+')'; }
+function khoi(x,A,B,ra,rb,m){
+  const r1=ra*A[3], r2=rb*B[3], dx=B[0]-A[0], dy=B[1]-A[1], L=Math.hypot(dx,dy);
+  if(L<Math.abs(r1-r2)+1){ x.fillStyle=m; x.beginPath(); x.arc(A[0],A[1],Math.max(r1,r2),0,7); x.fill(); return; }
+  const g=Math.atan2(dy,dx), e=Math.acos(Math.max(-1,Math.min(1,(r1-r2)/L)));
+  let nx=-dy/L, ny=dx/L; if(nx*-0.5+ny*-0.85<0){nx=-nx;ny=-ny;}
+  const rm=(r1+r2)/2, mx=(A[0]+B[0])/2, my=(A[1]+B[1])/2;
+  const gr=x.createLinearGradient(mx+nx*rm,my+ny*rm,mx-nx*rm,my-ny*rm);
+  gr.addColorStop(0,sang(m,.45)); gr.addColorStop(.45,m); gr.addColorStop(1,sang(m,-.45));
+  x.fillStyle=gr; x.beginPath(); x.arc(A[0],A[1],r1,g+e,g-e+Math.PI*2); x.arc(B[0],B[1],r2,g-e,g+e); x.closePath(); x.fill();
+}
+const DA='#e8a87c', AO='#2563eb', QUAN='#1e293b';
+function veNguoi(x,P,p,mo,toMau){
+  const o=[]; const them=(a,b,ra,rb,m,uu=0)=>o.push({a,b,ra,rb,m,uu});
+  [['T','#ff8a3d'],['P','#35e0ff']].forEach(([n,mc])=>{
+    const h=p['h'+n],k=p['k'+n],c=p['c'+n],m=p['m'+n], v=p['v'+n],e=p['e'+n],t=p['t'+n];
+    them(h,giua(h,k,.6),.092,.072,toMau?mc:QUAN); them(giua(h,k,.55),k,.07,.052,toMau?mc:DA);
+    them(k,c,.054,.035,toMau?mc:DA); them(c,m,.05,.034,mc,.02);
+    them(v,giua(v,e,.55),.064,.05,toMau?mc:AO); them(giua(v,e,.5),e,.044,.036,toMau?mc:DA);
+    them(e,t,.037,.026,toMau?mc:DA); them(t,t,.036,.036,DA,.01);
+  });
+  them(p.g,giua(p.g,p.n,.45),.12,.11,QUAN); them(giua(p.g,p.n,.36),p.n,.112,.145,AO);
+  them(p.vT,p.vP,.075,.075,AO); them(p.hT,p.hP,.095,.095,QUAN); them(p.n,p.d,.045,.045,DA,.005);
+  const ds=o.map(it=>({...it,A:P(it.a),B:P(it.b)})); ds.forEach(it=>it.z=(it.A[2]+it.B[2])/2-it.uu);
+  ds.push({dau:1,z:P(p.d)[2]-0.02});
+  if(p.ball) ds.push({bong:1,z:P(p.ball)[2]-0.015});
+  ds.sort((u,v)=>v.z-u.z); x.globalAlpha=mo;
+  ds.forEach(it=>{
+    if(it.bong){
+      const b=P(p.ball); if(b[2]<GAN) return;
+      const r=0.115*b[3];
+      const gr=x.createRadialGradient(b[0]-r*.35,b[1]-r*.35,0,b[0],b[1],r);
+      gr.addColorStop(0,'#fff3b0'); gr.addColorStop(.35,'#ff8a3d'); gr.addColorStop(1,'#9a3412');
+      x.fillStyle=gr; x.beginPath(); x.arc(b[0],b[1],r,0,7); x.fill();
+      x.strokeStyle='#7c2d12'; x.lineWidth=1.5; x.stroke();
+      return;
+    }
+    if(it.dau){
+      const d=p.d, a=P(d); if(a[2]<GAN) return;
+      const r=.115*a[3];
+      const gr=x.createRadialGradient(a[0]-r*.35,a[1]-r*.4,0,a[0],a[1],r);
+      gr.addColorStop(0,sang(DA,.35)); gr.addColorStop(1,sang(DA,-.3));
+      x.fillStyle=gr; x.beginPath(); x.arc(a[0],a[1],r,0,7); x.fill();
+      return;
+    }
+    if(it.A[2]>GAN) khoi(x,it.A,it.B,it.ra,it.rb,it.m);
+  });
+  x.globalAlpha=1;
+}
+function veBongDo(x,P,p){
+  const nen=(q,r)=>mat(x,P,Array.from({length:12},(_,i)=>[q[0]+Math.cos(i*.523)*r,0.006,q[2]+Math.sin(i*.523)*r*.75]),'#00000044');
+  nen(p.g,0.32); nen(p.cT,0.12); nen(p.cP,0.12);
+  if(p.ball) nen(p.ball,Math.max(0.06,0.14-p.ball[1]*0.03));
+}
+function nhan(x,P,q,chu,dx,dy,w){
+  const a=P(q); if(a[2]<GAN) return;
+  x.font='700 '+Math.max(12,Math.min(16,w/50))+'px Segoe UI';
+  const r=x.measureText(chu).width+18; let bx=a[0]+dx-(dx<0?r:0), by=a[1]+dy;
+  bx=Math.max(6,Math.min(w-r-6,bx)); by=Math.max(20,by);
+  x.strokeStyle='#ffd84d'; x.lineWidth=2; x.beginPath(); x.moveTo(a[0],a[1]); x.lineTo(bx+(dx<0?r:0),by); x.stroke();
+  x.fillStyle='#ffd84d'; x.beginPath(); x.arc(a[0],a[1],4,0,7); x.fill();
+  x.fillStyle='#0b1230e6'; x.fillRect(bx,by-14,r,28); x.strokeRect(bx,by-14,r,28);
+  x.fillStyle='#fff'; x.textBaseline='middle'; x.fillText(chu,bx+9,by+1); x.textBaseline='alphabetic';
+}
+function keoXoay(cv,getCam,onChon){
+  let dn=0,lx=0,ly=0;
+  cv.onpointerdown=e=>{dn=1;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId);};
+  cv.onpointermove=e=>{ if(!dn) return; const c=getCam(); c.yaw+=(e.clientX-lx)*.45; c.pitch=Math.max(2,Math.min(82,c.pitch+(e.clientY-ly)*.35)); lx=e.clientX; ly=e.clientY; if(onChon) onChon(); };
+  cv.onpointerup=()=>{dn=0;};
+}
+
+/* ================= MENU & ĐIỀU HƯỚNG ================= */
+const MENU=[
+  {id:'home',ten:'🏠 Trang chủ',nhom:''},
+  {id:'game',ten:'🎮 Ném trúng đích!',nhom:''},
+  {id:'phantich',ten:'🔬 Phân tích 3D',nhom:''},
+  {id:'bai',ten:'📘 Bài học',nhom:''},
+  {id:'kd',ten:'🔥 Khởi động 3D',nhom:'Tập luyện'},
+  {id:'santap',ten:'⏱ Sân tập & Trạm',nhom:'Tập luyện'},
+  {id:'tro',ten:'🎲 Trò chơi trên sân',nhom:'Tập luyện'},
+  {id:'sanda',ten:'📐 Sa bàn sân ném',nhom:'Tập luyện'},
+  {id:'thutai',ten:'🚩 Thử tài',nhom:'Kiểm tra & Tiện ích'},
+  {id:'quiz',ten:'🧠 Đấu trường kiến thức',nhom:'Kiểm tra & Tiện ích'},
+  {id:'tri',ten:'🧩 Góc luyện trí',nhom:'Kiểm tra & Tiện ích'},
+  {id:'doi',ten:'🏆 Đấu đội',nhom:'Kiểm tra & Tiện ích'},
+  {id:'in',ten:'🖨 Phiếu học tập',nhom:'Kiểm tra & Tiện ích'},
+  {id:'day',ten:'🧑‍🏫 Trình chiếu tiết dạy',nhom:'Kiểm tra & Tiện ích'},
+  {id:'so',ten:'📈 Sổ tiến bộ',nhom:'Kiểm tra & Tiện ích'}
+];
+const CARDS=[
+  {id:'game',ic:'🎯',t:'Ném trúng đích!',m:'Căn góc ném & tụ lực đưa bóng vào vòng tròn mục tiêu.'},
+  {id:'phantich',ic:'🔬',t:'Phòng phân tích 3D',m:'Xem chi tiết 5 động tác bổ trợ ném bóng ở mọi góc độ.'},
+  {id:'bai',ic:'📘',t:'Nội dung Bài 1',m:'Cách cầm bóng & 5 động tác bổ trợ GDTC lớp 6.'},
+  {id:'thutai',ic:'🚩',t:'Thử tài trọng tài',m:'Phát hiện lỗi sai tư thế cầm bóng, bước chân, vạch ném.'},
+  {id:'kd',ic:'🔥',t:'Khởi động 3D',m:'Tập khởi động các khớp cổ tay, vai, lưng cùng VĐV 3D.'},
+  {id:'quiz',ic:'🧠',t:'Đấu trường kiến thức',m:'Trả lời nhanh câu hỏi trắc nghiệm kĩ thuật ném bóng.'}
+];
+function buildNav(){
+  const nav=$('#nav'), nhoms={};
+  MENU.forEach(m=>{
+    if(!m.nhom){
+      const b=document.createElement('button'); b.textContent=m.ten; b.dataset.di=m.id;
+      if(m.id==='home') b.classList.add('on');
+      nav.appendChild(b);
+    }else{
+      if(!nhoms[m.nhom]){
+        const wrap=document.createElement('div'); wrap.className='nhom';
+        wrap.innerHTML=`<button class="nb">${m.nhom} ▾</button><div><span></span></div>`;
+        nav.appendChild(wrap); nhoms[m.nhom]=wrap.querySelector('span');
+      }
+      const b=document.createElement('button'); b.textContent=m.ten; b.dataset.di=m.id;
+      nhoms[m.nhom].appendChild(b);
+    }
+  });
+  $('#oMenu').innerHTML=CARDS.map(c=>`<button class="the nutmon" data-di="${c.id}"><span class="icon">${c.ic}</span><b>${c.t}</b><span class="mo">${c.m}</span></button>`).join('');
+  document.addEventListener('click',e=>{
+    const nb=e.target.closest('.nb');
+    if(nb){ const p=nb.parentElement; $$('.nhom').forEach(n=>{if(n!==p)n.classList.remove('mo');}); p.classList.toggle('mo'); return; }
+    $$('.nhom').forEach(n=>n.classList.remove('mo'));
+    const b=e.target.closest('[data-di]');
+    if(b) moTrang(b.dataset.di);
+  });
+}
+let trang='home';
+function moTrang(id){
+  trang=id; dungGiong();
+  $$('section').forEach(s=>s.classList.toggle('on',s.id===id));
+  $$('nav button[data-di]').forEach(b=>b.classList.toggle('on',b.dataset.di===id));
+  scrollTo({top:0,behavior:'smooth'});
+  if(id==='sanda') veSanDa();
+}
+
+/* ================= SPLASH & HERO & PHIM ================= */
+for(let i=0;i<16;i++){
+  const el=document.createElement('i');
+  el.style.top=Math.random()*100+'%'; el.style.width=(40+Math.random()*110)+'px';
+  el.style.animationDelay=(-Math.random()*1.6)+'s'; $('#mo').appendChild(el);
+}
+$('#nVao').onclick=()=>{ $('#mo').classList.add('tat'); coi(); };
+const camHome=mayQuay($('#cvHome'),'cheo'); camHome.xa=5.6;
+const camPhim=mayQuay($('#cvPhim'),'cheo'); camPhim.xa=5.5;
+let xemPhim=0;
+$('#nPhim').onclick=$('#nPhim2').onclick=()=>{ xemPhim=1; $('#phim').classList.add('on'); };
+$('#nThoat').onclick=()=>{ xemPhim=0; $('#phim').classList.remove('on'); };
+
+/* ================= PHÒNG PHÂN TÍCH 3D ================= */
+let maDT='trenvai', t3d=0, phat3d=1, toc3d=0.45, vet3d=0, nhan3d=1, mau3d=1, qd3d=1, doiTay=1;
+const cam3d=mayQuay($('#cv3d'),'cheo');
+keoXoay($('#cv3d'),()=>cam3d);
+$('#dsDongTac').innerHTML=Object.entries(DONGTAC).map(([k,v])=>`<button class="dt ${k===maDT?'on':''}" data-dt="${k}">${v.ten}</button>`).join('');
+$$('.dt').forEach(b=>b.onclick=()=>{ chon('.dt',b); maDT=b.dataset.dt; t3d=0; capNhatPha(1); });
+$$('.toc').forEach(b=>b.onclick=()=>{ chon('.toc',b); toc3d=+b.dataset.v; });
+$$('.goc').forEach(b=>b.onclick=()=>{ chon('.goc',b); const g=GOCNHIN[b.dataset.g]; cam3d.yaw=g[0]; cam3d.pitch=g[1]; });
+$('#nPhat').onclick=()=>{ phat3d=!phat3d; $('#nPhat').textContent=phat3d?'⏸ Dừng':'▶ Phát'; };
+$('#nLui').onclick=()=>{ phat3d=0; $('#nPhat').textContent='▶ Phát'; t3d=Math.max(0,t3d-0.06); };
+$('#nToi').onclick=()=>{ phat3d=0; $('#nPhat').textContent='▶ Phát'; t3d=(t3d+0.06)%DONGTAC[maDT].tmax; };
+$('#tua').oninput=e=>{ phat3d=0; $('#nPhat').textContent='▶ Phát'; t3d=e.target.value/1000*DONGTAC[maDT].tmax; capNhatPha(1); };
+$('#nVet').onclick=e=>{ vet3d=!vet3d; e.target.classList.toggle('on',vet3d); };
+$('#nNhan').onclick=e=>{ nhan3d=!nhan3d; e.target.classList.toggle('on',nhan3d); };
+$('#nMau').onclick=e=>{ mau3d=!mau3d; e.target.classList.toggle('on',mau3d); };
+$('#nQD').onclick=e=>{ qd3d=!qd3d; e.target.classList.toggle('on',qd3d); };
+$('#nDoi').onclick=e=>{ doiTay*=-1; cam3d.lat=doiTay; e.target.textContent=doiTay>0?'🔁 Tay phải thuận':'🔁 Tay trái thuận'; };
+$('#nDoc').onclick=()=>docGiongViet($('#tPha').textContent+'. '+$$('#yPha li').map(l=>l.textContent).join('. '));
+
+let phaTruoc=-1;
+function capNhatPha(force){
+  const dt=DONGTAC[maDT];
+  const idx=Math.max(0,dt.pha.findIndex(p=>t3d>=p.t[0]&&t3d<=p.t[1]));
+  if(idx===phaTruoc && !force) return;
+  phaTruoc=idx;
+  $('#oPha').innerHTML=dt.pha.map((p,i)=>`<button class="pha ${i===idx?'on':''}" data-i="${i}">${p.ten}</button>`).join('');
+  $$('#oPha .pha').forEach(b=>b.onclick=()=>{ t3d=dt.pha[+b.dataset.i].t[0]+0.02; capNhatPha(1); });
+  $('#tPha').textContent=dt.pha[idx].ten;
+  $('#yPha').innerHTML=dt.pha[idx].y.map(s=>`<li>${s}</li>`).join('');
+}
+capNhatPha(1);
+
+function veCanh3D(cv,cam,dtKey,t,opts){
+  const [x,w,h]=co(cv), P=chieu(cam,w,h), dt=DONGTAC[dtKey];
+  veSanNem(x,P,w,h);
+  if(opts.qd){
+    let prev=null;
+    for(let tt=0;tt<=dt.tmax;tt+=0.08){
+      const pt=khungNem(noiSuy(dt.kf,tt)).ball;
+      if(prev) net(x,P,prev,pt,'#35e0ff88',2.5);
+      prev=pt;
+    }
+  }
+  if(opts.vet){
+    for(let tt=0.1;tt<t;tt+=0.35){
+      const p=khungNem(noiSuy(dt.kf,tt));
+      veNguoi(x,P,p,0.22,opts.mau);
+    }
+  }
+  const p=khungNem(noiSuy(dt.kf,t));
+  veBongDo(x,P,p);
+  veNguoi(x,P,p,1,opts.mau);
+  if(opts.nhan){
+    dt.nhan.forEach(([a,b,ds])=>{
+      if(t>=a&&t<=b) ds.forEach(([k,chu,dx,dy])=>p[k]&&nhan(x,P,p[k],chu,dx,dy,w));
+    });
+  }
+}
+
+/* ================= TRÒ CHƠI NÉM TRÚNG ĐÍCH ================= */
+let gameKieu='trenvai', gameDiem=0, gameVong=1, gameMucTieu=8.5;
+let lucDangTu=0, lucVal=0, lucDir=1, bongBay=null, gameMsg='Giữ nút bên dưới để tụ lực và ném!';
+$$('.kgame').forEach(b=>b.onclick=()=>{ chon('.kgame',b); gameKieu=b.dataset.k; });
+$('#gocGame').oninput=e=>$('#vGocGame').textContent=e.target.value;
+
+function batDauTu(){ if(bongBay||lucDangTu) return; lucDangTu=1; lucVal=0; lucDir=1; }
+function thaDeNem(){
+  if(!lucDangTu) return;
+  lucDangTu=0;
+  const goc=+$('#gocGame').value*D;
+  const v0=5.5 + lucVal*9.5; // m/s
+  const vx=Math.cos(goc)*v0, vy=Math.sin(goc)*v0;
+  bongBay={x:0.4,y:1.7,vx,vy,t:0,vet:[]};
+}
+$('#nNem').onpointerdown=e=>{ e.preventDefault(); batDauTu(); };
+window.addEventListener('pointerup',()=>{ if(lucDangTu) thaDeNem(); });
+window.addEventListener('keydown',e=>{ if(e.code==='Space'&&trang==='game'&&!e.repeat){ e.preventDefault(); batDauTu(); } });
+window.addEventListener('keyup',e=>{ if(e.code==='Space'&&trang==='game'){ e.preventDefault(); thaDeNem(); } });
+
+function veGame(dt){
+  const [x,w,h]=co($('#cvGame'));
+  if(lucDangTu){
+    lucVal+=lucDir*dt*1.35;
+    if(lucVal>=1){lucVal=1;lucDir=-1;}
+    if(lucVal<=0){lucVal=0;lucDir=1;}
+    $('#thanhLuc').style.width=(lucVal*100)+'%';
+  }
+  const g=x.createLinearGradient(0,0,0,h*0.65); g.addColorStop(0,'#060b24'); g.addColorStop(1,'#1d2c63');
+  x.fillStyle=g; x.fillRect(0,0,w,h);
+  const datY=h*0.76;
+  x.fillStyle='#15803d'; x.fillRect(0,datY,w,h-datY);
+  x.fillStyle='#b4432a'; x.fillRect(0,datY,w*0.18,h-datY);
+  const scale=(w*0.78)/16; // 16m hiển thị
+  const ox=w*0.14;
+  // vạch giới hạn & thước đo
+  x.strokeStyle='#fff'; x.lineWidth=3; x.beginPath(); x.moveTo(ox,datY-8); x.lineTo(ox,datY+24); x.stroke();
+  for(let m=2;m<=14;m+=2){
+    const mx=ox+m*scale;
+    x.strokeStyle='#ffffff44'; x.lineWidth=1; x.beginPath(); x.moveTo(mx,datY); x.lineTo(mx,datY+12); x.stroke();
+    x.fillStyle='#cbd5e1'; x.font='12px Segoe UI'; x.fillText(m+'m',mx-8,datY+26);
+  }
+  // Vòng mục tiêu
+  const tx=ox+gameMucTieu*scale;
+  [[1.3,'#ff5470'],[0.85,'#ffd84d'],[0.4,'#4ade80']].forEach(([r,m])=>{
+    x.fillStyle=m; x.beginPath(); x.ellipse(tx,datY+6,r*scale,8,0,0,7); x.fill();
+  });
+  // Người ném đơn giản
+  x.strokeStyle='#35e0ff'; x.lineWidth=6; x.lineCap='round';
+  x.beginPath(); x.moveTo(ox-18,datY); x.lineTo(ox-8,datY-34); x.lineTo(ox+6,datY); x.stroke();
+  x.beginPath(); x.moveTo(ox-8,datY-34); x.lineTo(ox-6,datY-68); x.stroke();
+  x.fillStyle='#e8a87c'; x.beginPath(); x.arc(ox-6,datY-80,10,0,7); x.fill();
+  const armA=lucDangTu?-2.3:(bongBay?-0.5:-1.5);
+  x.strokeStyle='#ff8a3d'; x.beginPath(); x.moveTo(ox-6,datY-62); x.lineTo(ox-6+Math.cos(armA)*26,datY-62+Math.sin(armA)*26); x.stroke();
+
+  if(bongBay){
+    bongBay.t+=dt*1.4;
+    bongBay.x+=bongBay.vx*dt*1.4;
+    bongBay.y+=bongBay.vy*dt*1.4;
+    bongBay.vy-=9.81*dt*1.4;
+    bongBay.vet.push([bongBay.x,bongBay.y]);
+    x.strokeStyle='#35e0ff88'; x.lineWidth=2; x.beginPath();
+    bongBay.vet.forEach(([px,py],i)=>{ const sx=ox+px*scale, sy=datY-py*scale; i?x.lineTo(sx,sy):x.moveTo(sx,sy); });
+    x.stroke();
+    const bx=ox+bongBay.x*scale, by=datY-bongBay.y*scale;
+    x.fillStyle='#ff8a3d'; x.beginPath(); x.arc(bx,by,9,0,7); x.fill();
+    if(bongBay.y<=0){
+      const lech=Math.abs(bongBay.x-gameMucTieu);
+      if(lech<0.45){ gameDiem+=30; gameMsg='🎯 TRÚNG TÂM TUYỆT ĐỐI! +30 điểm'; banPhao(); ting(1); }
+      else if(lech<1.3){ gameDiem+=15; gameMsg=`👏 Rất tốt! Lệch ${lech.toFixed(1)}m (+15 điểm)`; ting(1); }
+      else { gameMsg=`😅 Rơi ở ${bongBay.x.toFixed(1)}m (mục tiêu ${gameMucTieu.toFixed(1)}m). Thử chỉnh lại lực nhé!`; ting(0); }
+      gameVong++;
+      gameMucTieu=5 + ((gameVong*3.7)%9);
+      $('#diemGame').textContent=`⭐ ${gameDiem} điểm · Vòng ${gameVong}`;
+      bongBay=null;
+    }
+  }
+  x.fillStyle='#ffd84d'; x.font='700 18px Segoe UI'; x.fillText(gameMsg,18,34);
+}
+
+/* ================= NỘI DUNG BÀI HỌC GDTC 6 - BÀI 1 ================= */
+const BAIHOC=[
+  {ten:"1. Mục tiêu & Cách cầm bóng",nd:`
+    <div class="the"><h2>🎯 Mục tiêu Bài 1: Các động tác bổ trợ kĩ thuật ném bóng</h2>
+    <ul>
+      <li><b>Kiến thức:</b> Biết cách cầm bóng đúng và thực hiện được các động tác bổ trợ kĩ thuật ném bóng.</li>
+      <li><b>Năng lực:</b> Phát triển sức mạnh tay, vai, lưng bụng, sự khéo léo và khả năng phối hợp vận động.</li>
+      <li><b>Phẩm chất:</b> Tự giác, tích cực tập luyện, tuân thủ kỉ luật và an toàn sân bãi.</li>
+    </ul></div>
+    <div class="the"><h2>✋ Kĩ thuật cầm bóng đúng cách</h2>
+    <div class="buoc">
+      <p><b>Cách thực hiện:</b> Dùng các ngón tay xòe rộng ôm đều lấy quả bóng; <b>lòng bàn tay không chạm vào bóng</b> (tạo một khoảng trống nhỏ giữa lòng bàn tay và bóng).</p>
+      <p><b>Lưu ý:</b> Không cầm quá chặt (làm cứng cổ tay, khó vung) cũng không quá lỏng (dễ tuột bóng).</p>
+    </div></div>`},
+  {ten:"2. Các động tác tung & bắt bóng",nd:`
+    <div class="the"><h2>🏀 Động tác 1: Tung và bắt bóng bằng hai tay / một tay</h2>
+    <p><b>Tư thế chuẩn bị:</b> Đứng tự nhiên, hai chân rộng bằng vai, gối hơi khuỵu, hai tay cầm bóng trước bụng.</p>
+    <p><b>Thực hiện:</b> Dùng lực cổ tay và cẳng tay tung bóng thẳng lên cao vừa tầm, mắt nhìn theo bóng. Khi bóng rơi xuống, đưa tay đón và hơi khuỵu gối/tay để giảm xung lực.</p>
+    <details><summary>⚠️ Lỗi sai thường gặp &amp; cách sửa</summary><p>Tung bóng bị lệch về trước/sau -> Tập tung nhẹ thấp ngang đầu trước, giữ cổ tay thẳng.</p></details></div>
+    <div class="the"><h2>🦵 Động tác 2: Tung và bắt bóng sau khi ngồi xổm</h2>
+    <p><b>Thực hiện:</b> Hạ trọng tâm ngồi xổm giữ bóng trước người, sau đó đạp chân đứng dậy đồng thời tung bóng lên cao và đón bắt bóng ở tư thế đứng.</p>
+    <p><b>Tác dụng:</b> Tăng sức mạnh cơ đùi, khả năng giữ thăng bằng và phối hợp chân - tay.</p></div>`},
+  {ten:"3. Ném bóng qua đầu (ra trước & ra sau)",nd:`
+    <div class="the"><h2>☄️ Động tác 3: Ném bóng bằng hai tay qua đầu ra trước</h2>
+    <p><b>Tư thế chuẩn bị:</b> Đứng chân trước chân sau, hai tay cầm bóng đưa lên cao ra sau đầu, thân người hơi ngả ra sau tạo thế căng.</p>
+    <p><b>Thực hiện:</b> Dùng sức toàn thân kết hợp vai và tay gập nhanh người ra trước, vụt ném bóng bay qua đầu về phía trước.</p></div>
+    <div class="the"><h2>🔄 Động tác 4: Ném bóng bằng hai tay qua đầu ra sau</h2>
+    <p><b>Tư thế chuẩn bị:</b> Đứng quay lưng về hướng ném, hai chân rộng bằng vai, chùng gối đưa bóng xuống thấp.</p>
+    <p><b>Thực hiện:</b> Đạp mạnh hai chân, ưỡn lưng vung hai tay lên cao và buông bóng ném mạnh qua đầu ra phía sau.</p></div>`},
+  {ten:"4. Tại chỗ ném bóng 1 tay trên vai",nd:`
+    <div class="the"><h2>💪 Động tác 5: Tại chỗ ném bóng bằng một tay trên vai</h2>
+    <p><b>Tư thế chuẩn bị:</b> Đứng chân khác bên với tay ném ở phía trước (ném tay phải -> chân trái trước). Tay cầm bóng đưa ra sau trên vai, thân người hơi xoay và ưỡn căng.</p>
+    <p><b>Thực hiện:</b> Đạp chân sau, xoay hông và vai hướng về phía trước, kéo khuỷu tay cao qua vai rồi vụt mạnh cẳng tay ném bóng đi theo góc chếch lên khoảng 38°–45°.</p>
+    <details><summary>⚠️ Lỗi sai thường gặp &amp; cách sửa</summary><ul><li>Đứng cùng chân cùng tay -> Nhắc: "Tay phải ném, chân trái bước lên trước".</li><li>Hạ thấp khuỷu tay khi ném -> Tập mô phỏng không bóng, kéo khuỷu tay qua ngang vai.</li></ul></details></div>`}
+];
+$('#oBai').innerHTML=BAIHOC.map((b,i)=>`<button class="bb ${i?'':'on'}" data-i="${i}">${b.ten}</button>`).join('');
+$('#nd').innerHTML=BAIHOC[0].nd;
+$$('.bb').forEach(b=>b.onclick=()=>{ chon('.bb',b); $('#nd').innerHTML=BAIHOC[+b.dataset.i].nd; });
+
+/* ================= SA BÀN SÂN NÉM ================= */
+let kieuSan='doituong', shsSan=4;
+$$('.kieusan').forEach(b=>b.onclick=()=>{ chon('.kieusan',b); kieuSan=b.dataset.k; veSanDa(); });
+$$('.shs').forEach(b=>b.onclick=()=>{ chon('.shs',b); shsSan=+b.dataset.n; veSanDa(); });
+$('#cuLi').oninput=$('#gianCach').oninput=veSanDa;
+function veSanDa(){
+  const [x,w,h]=co($('#cvSan'));
+  const cuLi=+$('#cuLi').value, gian=+$('#gianCach').value/10;
+  $('#vCuLi').textContent=cuLi; $('#vGian').textContent=gian.toFixed(1);
+  x.fillStyle='#0f3d2e'; x.fillRect(0,0,w,h);
+  const pad=55, sx=(w-pad*2)/18, sy=(h-pad*2)/((shsSan-1)*gian+3);
+  const sc=Math.min(sx,sy);
+  const ox=pad+20, oy=h/2;
+  x.strokeStyle='#fff'; x.lineWidth=3; x.beginPath(); x.moveTo(ox,30); x.lineTo(ox,h-30); x.stroke();
+  x.fillStyle='#ffd84d'; x.font='700 13px Segoe UI'; x.fillText('VẠCH NÉM',ox-30,22);
+  const tx=ox+cuLi*sc;
+  x.strokeStyle='#35e0ff66'; x.setLineDash([6,6]); x.beginPath(); x.moveTo(tx,30); x.lineTo(tx,h-30); x.stroke(); x.setLineDash([]);
+  x.fillStyle='#35e0ff'; x.fillText(`Mục tiêu (${cuLi}m)`,tx-36,22);
+  for(let i=0;i<shsSan;i++){
+    const py=oy+(i-(shsSan-1)/2)*gian*sc;
+    x.fillStyle='#ff8a3d'; x.beginPath(); x.arc(ox-18,py,9,0,7); x.fill();
+    if(kieuSan==='tungbat'){
+      x.fillStyle='#35e0ff'; x.beginPath(); x.arc(tx,py,9,0,7); x.fill();
+      x.strokeStyle='#ffd84d88'; x.beginPath(); x.moveTo(ox-8,py); x.lineTo(tx-10,py); x.stroke();
+    }else{
+      x.strokeStyle='#4ade80'; x.lineWidth=2; x.beginPath(); x.arc(tx,py,11,0,7); x.stroke();
+      x.strokeStyle='#ffffff44'; x.beginPath(); x.moveTo(ox-8,py); x.lineTo(tx,py); x.stroke();
+    }
+  }
+  const rong=((shsSan-1)*gian+2).toFixed(1);
+  $('#kqSan').innerHTML=`<b>Chiều rộng sân cần thiết:</b> ${rong} m<br><b>Chiều dài tối thiểu:</b> ${(cuLi+4).toFixed(1)} m (gồm vùng an toàn phía sau).`;
+}
+
+/* ================= THỬ TÀI (TRỌNG TÀI / BÁC SĨ) ================= */
+const THU=[
+  {m:'tt',dt:'trenvai',h:'Học sinh ném bóng 1 tay trên vai nhưng bước chân trái lên trước (tay phải ném). Hợp lệ hay lỗi?',pa:['Hợp lệ — đúng chân ngược tay ném','Lỗi — phải bước chân phải lên trước','Lỗi — phải đứng chụm hai chân'],dung:0,gt:'Chính xác! Khi ném bằng tay phải, chân trái đặt trước giúp mở hông và phát lực tối đa.'},
+  {m:'tt',dt:'quadautruoc',h:'Khi ném bóng bằng 2 tay qua đầu ra trước, bàn chân học sinh giẫm lên vạch giới hạn. Trọng tài xử lý thế nào?',pa:['Công nhận thành tích','Phạm quy — không công nhận lượt ném','Cho ném lại không tính lỗi'],dung:1,gt:'Đúng rồi! Giẫm hoặc bước qua vạch giới hạn khi ném là phạm quy.'},
+  {m:'bs',dt:'tung2',h:'Bạn A tung bóng lên nhưng bóng bay sượt ra trước mặt rất xa, phải chạy theo mới bắt được. Nguyên nhân thường gặp là gì?',pa:['Cổ tay ngửa quá sớm khi thả bóng','Do cầm bóng bằng đầu ngón tay','Do đứng hai chân rộng bằng vai'],dung:0,gt:'Chuẩn! Cổ tay đẩy ra trước thay vì hướng thẳng lên trên sẽ làm bóng bay lệch về phía trước.'},
+  {m:'bs',dt:'trenvai',h:'Khi ném 1 tay trên vai, bạn B hạ khuỷu tay thấp sát sườn thay vì đưa cao ngang vai. Hậu quả là gì?',pa:['Ném bóng xa hơn','Dễ đau vai và giảm lực ném bóng đi thấp','Không ảnh hưởng gì'],dung:1,gt:'Đúng! Khuỷu tay thấp làm mất lực đòn bẩy của vai - tay và dễ gây chấn thương khớp vai.'}
+];
+let cheTT='tt', idxTT=0, dungTT=0, tongTT=0, khoaTT=0;
+const camTT=mayQuay($('#cvTT'),'ngang');
+keoXoay($('#cvTT'),()=>camTT);
+$$('.che').forEach(b=>b.onclick=()=>{ chon('.che',b); cheTT=b.dataset.m; napTT(); });
+$$('.gtt').forEach(b=>b.onclick=()=>{ chon('.gtt',b); const g=GOCNHIN[b.dataset.g]; camTT.yaw=g[0]; camTT.pitch=g[1]; });
+function napTT(){
+  const ds=THU.filter(x=>x.m===cheTT); const cur=ds[idxTT%ds.length]; khoaTT=0;
+  $('#hTT').textContent=cur.h; $('#gtTT').textContent='';
+  $('#paTT').innerHTML=cur.pa.map((s,i)=>`<button class="pa" data-i="${i}">${s}</button>`).join('');
+  $$('#paTT .pa').forEach(b=>b.onclick=()=>{
+    if(khoaTT) return; khoaTT=1; tongTT++;
+    const i=+b.dataset.i;
+    if(i===cur.dung){ b.classList.add('dung'); dungTT++; ting(1); }
+    else{ b.classList.add('sai'); $$('#paTT .pa')[cur.dung].classList.add('dung'); ting(0); }
+    $('#gtTT').textContent=cur.gt; $('#dTT').textContent=`⭐ ${dungTT} / ${tongTT}`;
+  });
+}
+napTT();
+$('#nTiep').onclick=()=>{ idxTT++; napTT(); };
+$('#nXemLai').onclick=()=>{ t3d=0; };
+
+/* ================= SÂN TẬP, ĐỒNG HỒ, TRẠM ================= */
+let dhGiay=180, dhChay=0, dhInt=null, tramIdx=0;
+function veDH(){ const m=String(Math.floor(dhGiay/60)).padStart(2,'0'), s=String(dhGiay%60).padStart(2,'0'); $('#dh').textContent=`${m}:${s}`; }
+$$('.ph').forEach(b=>b.onclick=()=>{ chon('.ph',b); dhGiay=+b.dataset.s; clearInterval(dhInt); dhChay=0; $('#nDH').textContent='▶ Bắt đầu'; veDH(); });
+$('#nCoi').onclick=coi;
+$('#nDH').onclick=()=>{
+  if(dhChay){ clearInterval(dhInt); dhChay=0; $('#nDH').textContent='▶ Tiếp tục'; }
+  else{
+    dhChay=1; $('#nDH').textContent='⏸ Tạm dừng'; coi();
+    dhInt=setInterval(()=>{ if(dhGiay>0){ dhGiay--; veDH(); if(dhGiay===0){ clearInterval(dhInt); dhChay=0; $('#nDH').textContent='▶ Bắt đầu'; coi(); } } },1000);
+  }
+};
+const TRAM=['Trạm 1: Tung & bắt bóng 2 tay / 1 tay','Trạm 2: Ngồi xổm tung & bắt bóng','Trạm 3: Ném 2 tay qua đầu ra trước & sau','Trạm 4: Tại chỗ ném 1 tay trên vai vào đích'];
+function veTram(){
+  $('#bTram').innerHTML=`<tr><th>Nhóm</th><th>Nội dung tập</th></tr>`+[0,1,2,3].map(i=>`<tr><td><b>Nhóm ${i+1}</b></td><td>${TRAM[(i+tramIdx)%4]}</td></tr>`).join('');
+}
+veTram();
+$$('.tr').forEach(b=>b.onclick=()=>{ chon('.tr',b); tramIdx=+b.dataset.b; veTram(); });
+$('#nXoay').onclick=()=>{ tramIdx=(tramIdx+1)%4; $$('.tr').forEach((b,i)=>b.classList.toggle('on',i===tramIdx)); veTram(); coi(); };
+
+/* ================= KHỞI ĐỘNG 3D ================= */
+const KHOIDONG=[
+  {ten:'1. Xoay cổ tay - cổ chân',m:'Đứng thoải mái, xoay đều khớp cổ tay và cổ chân mỗi bên 10–15 giây để tránh bong gân.',f:t=>[t,0,0,0,5,10,15,10,15,65,90+Math.sin(t*8)*25,65,90+Math.cos(t*8)*25,3,0,-2,0]},
+  {ten:'2. Xoay khớp khuỷu tay & bả vai',m:'Đánh vòng tròn khớp vai từ trước ra sau và ngược lại, giúp khớp vai linh hoạt trước khi ném.',f:t=>[t,0,0,0,4,10,15,10,15,90+Math.sin(t*5)*75,15,90+Math.sin(t*5)*75,15,3,0,-2,0]},
+  {ten:'3. Vặn mình kết hợp tay',m:'Hai chân rộng bằng vai, xoay thân trên sang trái – phải nhịp nhàng, giãn cơ lưng và hông.',f:t=>[t,0,0,Math.sin(t*3.5)*45,6,12,20,12,20,75,70,75,70,3,0,-2,0]},
+  {ten:'4. Gập duỗi khớp gối',m:'Hai tay đặt nhẹ trên gối hoặc đưa trước, chùng gối đứng lên nhịp nhàng khởi động đùi.',f:t=>[t,0,0,0,15+Math.sin(t*4)*10,35+Math.sin(t*4)*30,55+Math.sin(t*4)*45,35+Math.sin(t*4)*30,55+Math.sin(t*4)*45,55,40,55,40,3,0,-2,0]}
+];
+let kdIdx=0, kdChay=0, kdT=20, kdInt=null;
+const camKD=mayQuay($('#cvKD'),'cheo'); camKD.tam=[0,0.9,0]; camKD.xa=5.2;
+keoXoay($('#cvKD'),()=>camKD);
+function chonKD(i){ kdIdx=i; $('#tKD').textContent=KHOIDONG[i].ten; $('#mKD').textContent=KHOIDONG[i].m; $$('#dsKD button').forEach((b,j)=>b.classList.toggle('on',i===j)); }
+$('#dsKD').innerHTML=KHOIDONG.map((k,i)=>`<button style="margin:4px" data-i="${i}">${k.ten}</button>`).join('');
+$$('#dsKD button').forEach(b=>b.onclick=()=>chonKD(+b.dataset.i));
+chonKD(0);
+$('#nKD').onclick=()=>{
+  if(kdChay){ clearInterval(kdInt); kdChay=0; $('#nKD').textContent='▶ Tiếp tục tập'; $('#dhKD').textContent=''; }
+  else{
+    kdChay=1; kdT=20; $('#nKD').textContent='⏸ Dừng tập'; coi();
+    kdInt=setInterval(()=>{ kdT--; $('#dhKD').textContent=kdT+'s'; if(kdT<=0){ kdT=20; chonKD((kdIdx+1)%KHOIDONG.length); coi(); } },1000);
+  }
+};
+
+/* ================= TRÒ CHƠI TRÊN SÂN ================= */
+const TROCHOI=[
+  {ten:'Ném bóng trúng đích tiếp sức',m:'Chia lớp thành 2–4 đội xếp hàng dọc sau vạch ném. Lần lượt từng bạn ném bóng vào vòng tròn mục tiêu, chạy nhặt bóng rồi về chạm tay bạn tiếp theo.',b:'Dụng cụ: bóng nhỏ/bóng rổ, vòng tròn hoặc vạch đích cách 6–8m.'},
+  {ten:'Tung bắt bóng nhanh theo cặp',m:'Hai bạn đứng đối diện cách nhau 3–4m. Trong 60 giây, cặp nào tung và bắt bóng liên tục không rơi nhiều lần nhất sẽ thắng.',b:'Lưu ý: Dùng các ngón tay xòe ôm bóng, không để bóng chạm lòng bàn tay.'},
+  {ten:'Ai ném xa và đúng hướng',m:'Học sinh thực hiện ném bóng bằng 2 tay qua đầu hoặc 1 tay trên vai vào hành lang quy định. Bóng rơi trong hành lang mới tính điểm.',b:'An toàn: Chỉ nhặt bóng khi có hiệu lệnh còi của giáo viên.'}
+];
+let troIdx=0;
+$('#dsTro').innerHTML=TROCHOI.map((t,i)=>`<button class="btro ${i?'':'on'}" data-i="${i}">${t.ten}</button>`).join('');
+$$('.btro').forEach(b=>b.onclick=()=>{ chon('.btro',b); troIdx=+b.dataset.i; $('#tTro').textContent=TROCHOI[troIdx].ten; $('#mTro').textContent=TROCHOI[troIdx].m; $('#bTro').textContent=TROCHOI[troIdx].b; });
+$('#tTro').textContent=TROCHOI[0].ten; $('#mTro').textContent=TROCHOI[0].m; $('#bTro').textContent=TROCHOI[0].b;
+
+/* ================= GÓC LUYỆN TRÍ ================= */
+let triMode='xep';
+$$('.lt').forEach(b=>b.onclick=()=>{ chon('.lt',b); triMode=b.dataset.m; veTri(); });
+function veTri(){
+  const o=$('#oTri');
+  if(triMode==='xep'){
+    const chuan=['Đứng chân ngược tay ném ở trước','Đưa bóng ra sau trên vai, ưỡn thân','Đạp chân sau, xoay hông - vai ra trước','Kéo khuỷu tay cao, vụt ném bóng đi'];
+    let ds=chuan.slice().sort(()=>Math.random()-0.5);
+    const render=()=>{
+      o.innerHTML=`<h3>Sắp xếp thứ tự đúng kĩ thuật ném 1 tay trên vai (bấm 2 dòng để đổi chỗ):</h3>`+
+        ds.map((s,i)=>`<button class="pa xep-item" data-i="${i}">${i+1}. ${s}</button>`).join('')+
+        `<div class="hang"><button id="ktXep" class="to on">✔ Kiểm tra</button></div><p id="kqXep" class="diem"></p>`;
+      let chon1=-1;
+      $$('.xep-item').forEach(b=>b.onclick=()=>{
+        const i=+b.dataset.i;
+        if(chon1<0){ chon1=i; b.classList.add('on'); }
+        else{ [ds[chon1],ds[i]]=[ds[i],ds[chon1]]; render(); }
+      });
+      $('#ktXep').onclick=()=>{
+        const ok=ds.every((s,i)=>s===chuan[i]);
+        $('#kqXep').textContent=ok?'🎉 Chính xác hoàn toàn!':'😅 Thứ tự chưa đúng, em thử đổi lại nhé!';
+        if(ok){ banPhao(); ting(1); } else ting(0);
+      };
+    };
+    render();
+  }else if(triMode==='lat'){
+    const cap=[['Cầm bóng đúng','Ngón tay xòe, hở lòng bàn tay'],['Ném 1 tay trên vai','Chân ngược tay ném ở trước'],['Ném 2 tay qua đầu sau','Đứng quay lưng hướng ném'],['Ngồi xổm tung bóng','Tăng sức mạnh chân & thăng bằng']];
+    const cards=cap.flatMap(([a,b],id)=>[{id,t:a},{id,t:b}]).sort(()=>Math.random()-0.5);
+    let mo=[], xong=new Set();
+    o.innerHTML=`<h3>Lật thẻ ghép cặp kiến thức:</h3><div class="kho">${cards.map((c,i)=>`<button class="lat" data-i="${i}">❓</button>`).join('')}</div>`;
+    $$('.lat').forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.i; if(xong.has(i)||mo.includes(i)||mo.length>=2) return;
+      b.textContent=cards[i].t; b.classList.add('up'); mo.push(i);
+      if(mo.length===2){
+        const [a,b2]=mo;
+        if(cards[a].id===cards[b2].id){ xong.add(a); xong.add(b2); mo=[]; ting(1); if(xong.size===cards.length) banPhao(); }
+        else setTimeout(()=>{ $$('.lat')[a].textContent='❓'; $$('.lat')[a].classList.remove('up'); $$('.lat')[b2].textContent='❓'; $$('.lat')[b2].classList.remove('up'); mo=[]; },800);
+      }
+    });
+  }else{
+    const muc=['Thực hiện 5 lần tung bắt bóng 2 tay','Thực hiện 3 lần ngồi xổm tung bóng','Mô phỏng ném 2 tay qua đầu ra trước','Mô phỏng ném 1 tay trên vai (chậm)','Nêu 2 quy tắc an toàn khi ném bóng','Cả tổ vỗ tay cổ vũ!'];
+    o.innerHTML=`<h3>Vòng quay thử thách vận động:</h3><div class="the" style="text-align:center"><p id="kqQuay" class="diem" style="min-height:48px">Bấm quay để nhận thử thách!</p><button id="nQuay" class="to on">🎡 QUAY NGAY</button></div>`;
+    $('#nQuay').onclick=()=>{
+      let k=0; const iv=setInterval(()=>{ $('#kqQuay').textContent=muc[k%muc.length]; k++; if(k>18){ clearInterval(iv); $('#kqQuay').textContent='🎯 '+muc[Math.floor(Math.random()*muc.length)]; ting(1); } },75);
+    };
+  }
+}
+veTri();
+
+/* ================= PHIẾU HỌC TẬP, TRÌNH CHIẾU, ĐẤU ĐỘI, SỔ TIẾN BỘ, QUIZ ================= */
+$('#oPhieu').innerHTML=`<button class="on">Phiếu thực hành Bài 1 — GDTC 6</button>`;
+$('#inPhieu').innerHTML=`<h2>PHIẾU HỌC TẬP — GDTC LỚP 6</h2><p><b>Bài 1: Các động tác bổ trợ kĩ thuật ném bóng</b> · Họ và tên: ............................ · Lớp: ........</p>
+<table class="phieu"><tr><th>Nội dung đánh giá</th><th>Tự đánh giá (Đạt / Chưa)</th><th>Bạn nhận xét</th></tr>
+<tr><td>1. Cầm bóng bằng các ngón tay, lòng bàn tay không chạm bóng</td><td></td><td></td></tr>
+<tr><td>2. Tung và bắt bóng bằng 2 tay / ngồi xổm tung bắt bóng</td><td></td><td></td></tr>
+<tr><td>3. Ném bóng bằng 2 tay qua đầu ra trước &amp; ra sau</td><td></td><td></td></tr>
+<tr><td>4. Tại chỗ ném bóng 1 tay trên vai (đúng chân trước sau)</td><td></td><td></td></tr></table>
+<p style="margin-top:10px"><b>Ghi chú lỗi cần sửa của bản thân:</b> ....................................................................................................</p>`;
+$('#nIn').onclick=()=>print();
+
+const SLIDES=[
+  {t:'Mục tiêu bài học (2 phút)',ds:['Biết cách cầm bóng đúng bằng các ngón tay.','Thực hiện được 5 động tác bổ trợ kĩ thuật ném bóng.','Tự giác tập luyện và đảm bảo an toàn sân bãi.']},
+  {t:'Khởi động (5 phút)',ds:['Xoay cổ tay - cổ chân, khuỷu tay, khớp vai.','Vặn mình, gập duỗi gối, chạy bước nhỏ tại chỗ.']},
+  {t:'Hình thành kiến thức (10 phút)',ds:['Cách cầm bóng: ngón tay xòe ôm bóng, hở lòng bàn tay.','Tung & bắt bóng 2 tay; Ngồi xổm tung bắt bóng.','Ném 2 tay qua đầu ra trước & ra sau; Ném 1 tay trên vai.']},
+  {t:'Luyện tập & Trò chơi (18 phút)',ds:['Chia 4 trạm xoay vòng theo hiệu lệnh còi.','Trò chơi: Ném bóng trúng đích tiếp sức.']},
+  {t:'Vận dụng & Thả lỏng (5 phút)',ds:['Thả lỏng tay, vai, chân; nhận xét tiết học.','Ôn tập động tác tung bắt bóng tại nhà.']}
+];
+$('#oDay').innerHTML=SLIDES.map((s,i)=>`<button class="the nutmon" data-s="${i}"><b>Trang ${i+1}: ${s.t}</b><span class="mo">Bấm để trình chiếu toàn màn hình</span></button>`).join('');
+let chIdx=0, chT=120, chInt=null;
+function veChieu(){ const s=SLIDES[chIdx]; $('#chTen').textContent='Bài 1: Bổ trợ ném bóng — GDTC 6'; $('#chND').innerHTML=`<h1>${s.t}</h1><ul>${s.ds.map(x=>`<li>${x}</li>`).join('')}</ul>`; $('#chSo').textContent=`${chIdx+1} / ${SLIDES.length}`; }
+$$('#oDay button').forEach(b=>b.onclick=()=>{ chIdx=+b.dataset.s; $('#chieu').classList.add('on'); veChieu(); });
+$('#chThoat').onclick=()=>{ $('#chieu').classList.remove('on'); clearInterval(chInt); chInt=null; };
+$('#chLui').onclick=()=>{ chIdx=(chIdx-1+SLIDES.length)%SLIDES.length; veChieu(); };
+$('#chToi').onclick=()=>{ chIdx=(chIdx+1)%SLIDES.length; veChieu(); };
+$('#chGio').onclick=()=>{ if(chInt){clearInterval(chInt);chInt=null;$('#chGio').textContent='▶ Đếm giờ';}else{chT=120;$('#chGio').textContent='⏸ Dừng';chInt=setInterval(()=>{if(chT>0){chT--;$('#chDH').textContent=`${Math.floor(chT/60)}:${String(chT%60).padStart(2,'0')}`;}else coi();},1000);} };
+window.addEventListener('keydown',e=>{ if(!$('#chieu').classList.contains('on')) return; if(e.key==='ArrowRight') $('#chToi').click(); if(e.key==='ArrowLeft') $('#chLui').click(); if(e.key==='Escape') $('#chThoat').click(); });
+
+/* ĐẤU ĐỘI */
+let diemDoi=[0,0,0,0];
+function veDoi(){
+  const n=+$('#soDoi').value;
+  $('#oDoi').innerHTML=Array.from({length:n},(_,i)=>`<div class="doi">Đội ${i+1}: <b style="color:var(--vang)">${diemDoi[i]}</b> <button onclick="diemDoi[${i}]+=10;veDoi();ting(1)">+10</button> <button onclick="diemDoi[${i}]=Math.max(0,diemDoi[${i}]-5);veDoi()">-5</button></div>`).join('');
+  $('#oBang').innerHTML=`<p class="mo">Bấm +10 khi đội trả lời đúng câu hỏi hoặc thắng lượt thi đấu trên sân!</p>`;
+}
+$('#soDoi').onchange=$('#doiMoi').onclick=()=>{ diemDoi=[0,0,0,0]; veDoi(); };
+veDoi();
+
+/* SỔ TIẾN BỘ */
+const KEY_SO='gdtc6_nembong_so';
+let dsSo=JSON.parse(localStorage.getItem(KEY_SO)||'[]');
+function veSo(){
+  const mas=[...new Set(dsSo.map(x=>x.ma))];
+  $('#sXem').innerHTML=mas.map(m=>`<option>${m}</option>`).join('')||'<option>Chưa có</option>';
+  const cur=$('#sXem').value, loc=dsSo.filter(x=>x.ma===cur);
+  $('#sBang').innerHTML=loc.length?`<table><tr><th>Động tác</th><th>Thành tích (m)</th><th>Đánh giá</th></tr>${loc.map(x=>`<tr><td>${x.bai}</td><td>${x.xa}</td><td>${x.kq}</td></tr>`).join('')}</table>`:'<p class="mo">Chưa có dữ liệu.</p>';
+}
+$('#sLuu').onclick=()=>{
+  const ma=($('#sMa').value||'HS01').trim().toUpperCase(), xa=$('#sXa').value||'5', bai=$('#sBai').value, kq=$('#sKQ').value;
+  dsSo.push({ma,bai,xa,kq}); localStorage.setItem(KEY_SO,JSON.stringify(dsSo));
+  $('#sBao').textContent=`✅ Đã lưu cho ${ma}!`; veSo();
+};
+$('#sXem').onchange=veSo;
+$('#sXoa').onclick=()=>{ const cur=$('#sXem').value; const idx=dsSo.map(x=>x.ma).lastIndexOf(cur); if(idx>=0){ dsSo.splice(idx,1); localStorage.setItem(KEY_SO,JSON.stringify(dsSo)); veSo(); } };
+$('#sCSV').onclick=()=>{ const csv='Ma,DongTac,ThanhTich_m,DanhGia\n'+dsSo.map(x=>`${x.ma},"${x.bai}",${x.xa},"${x.kq}"`).join('\n'); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='so_tien_bo_nem_bong.csv'; a.click(); };
+veSo();
+
+/* QUIZ ĐẤU TRƯỜNG KIẾN THỨC */
+const QUIZ=[
+  {q:'Khi cầm bóng để chuẩn bị ném, lòng bàn tay phải như thế nào?',a:['Áp sát chặt vào quả bóng','Không chạm bóng, tạo khoảng trống giữa lòng bàn tay và bóng','Chỉ dùng 2 ngón tay cái và trỏ'],d:1},
+  {q:'Khi thực hiện tại chỗ ném bóng bằng tay phải trên vai, chân nào đặt ở phía trước?',a:['Chân trái','Chân phải','Hai chân ngang bằng nhau'],d:0},
+  {q:'Động tác ngồi xổm tung và bắt bóng giúp phát triển chủ yếu tố chất nào?',a:['Sức mạnh chân, thăng bằng và phối hợp vận động','Khả năng nín thở','Tốc độ chạy 100m'],d:0},
+  {q:'Khi ném bóng bằng hai tay qua đầu ra sau, tư thế chuẩn bị đứng như thế nào?',a:['Mặt hướng về phía ném','Quay lưng về hướng ném, hai chân rộng bằng vai','Đứng co một chân'],d:1},
+  {q:'Nguyên tắc an toàn quan trọng nhất khi tập ném bóng theo nhóm là gì?',a:['Ném càng nhanh càng tốt không cần chờ','Chỉ ném khi có hiệu lệnh và không có bạn đứng trong vùng bóng rơi','Chạy cắt ngang trước mặt người đang ném'],d:1}
+];
+let qIdx=0, qDiem=0;
+function veQuiz(){
+  if(qIdx>=QUIZ.length){
+    $('#oQuiz').innerHTML=`<h3>🎉 Hoàn thành! Điểm của em: ${qDiem} / ${QUIZ.length*20}</h3><button class="to on" onclick="qIdx=0;qDiem=0;veQuiz()">🔄 Chơi lại</button>`;
+    if(qDiem>=60) banPhao(); return;
+  }
+  const c=QUIZ[qIdx];
+  $('#oQuiz').innerHTML=`<p class="mo">Câu ${qIdx+1}/${QUIZ.length} · Điểm: ${qDiem}</p><h3>${c.q}</h3>`+c.a.map((s,i)=>`<button class="pa qpa" data-i="${i}">${s}</button>`).join('');
+  $$('.qpa').forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i; $$('.qpa').forEach(x=>x.disabled=true);
+    if(i===c.d){ b.classList.add('dung'); qDiem+=20; ting(1); } else{ b.classList.add('sai'); $$('.qpa')[c.d].classList.add('dung'); ting(0); }
+    setTimeout(()=>{ qIdx++; veQuiz(); },950);
+  });
+}
+veQuiz();
+
+/* ================= VÒNG LẶP ANIMATION CHÍNH ================= */
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(0.05,(now-last)/1000); last=now;
+  if(xemPhim){
+    t3d=(t3d+dt*0.65)%DONGTAC[maDT].tmax;
+    camPhim.yaw=Math.sin(now/3000)*35-15;
+    veCanh3D($('#cvPhim'),camPhim,maDT,t3d,{vet:0,nhan:1,mau:1,qd:1});
+  }else if(trang==='home'){
+    const t=(now/1000)%DONGTAC.trenvai.tmax;
+    camHome.yaw=-28+Math.sin(now/3500)*18;
+    veCanh3D($('#cvHome'),camHome,'trenvai',t,{vet:0,nhan:0,mau:1,qd:1});
+  }else if(trang==='phantich'){
+    if(phat3d){ t3d=(t3d+dt*toc3d)%DONGTAC[maDT].tmax; $('#tua').value=Math.round(t3d/DONGTAC[maDT].tmax*1000); capNhatPha(0); }
+    veCanh3D($('#cv3d'),cam3d,maDT,t3d,{vet:vet3d,nhan:nhan3d,mau:mau3d,qd:qd3d});
+  }else if(trang==='game'){
+    veGame(dt);
+  }else if(trang==='thutai'){
+    const ds=THU.filter(x=>x.m===cheTT); const cur=ds[idxTT%ds.length];
+    const t=(now/1000*0.6)%DONGTAC[cur.dt].tmax;
+    veCanh3D($('#cvTT'),camTT,cur.dt,t,{vet:0,nhan:1,mau:1,qd:1});
+  }else if(trang==='kd'){
+    const [x,w,h]=co($('#cvKD')), P=chieu(camKD,w,h);
+    veSanNem(x,P,w,h);
+    const p=khungNem(KHOIDONG[kdIdx].f(now/1000));
+    veBongDo(x,P,p); veNguoi(x,P,p,1,1);
+  }else if(trang==='tro'){
+    const [x,w,h]=co($('#cvTro'));
+    x.fillStyle='#0f3d2e'; x.fillRect(0,0,w,h);
+    x.strokeStyle='#ffffffaa'; x.lineWidth=3; x.strokeRect(30,30,w-60,h-60);
+    const t=(now/1000)%4;
+    for(let i=0;i<3;i++){
+      const y=90+i*(h-180)/2;
+      x.fillStyle='#ff8a3d'; x.beginPath(); x.arc(80,y,14,0,7); x.fill();
+      x.fillStyle='#35e0ff'; x.beginPath(); x.arc(w-90,y,14,0,7); x.fill();
+      const bx=80+(w-170)*(t<2?t/2:(4-t)/2);
+      x.fillStyle='#ffd84d'; x.beginPath(); x.arc(bx,y-Math.sin((t%2)/2*Math.PI)*35,8,0,7); x.fill();
+    }
+  }
+  requestAnimationFrame(loop);
+}
+buildNav();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
